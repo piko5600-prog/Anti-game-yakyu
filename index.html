@@ -15,11 +15,22 @@ function drawFlag(t,fx,fy,fw,fh){let im=flagImg(t.id);if(im){let sc=Math.min(fw/
 (function(){let sc=document.createElement('script');sc.src='faces.js';sc.onload=()=>{if(window.FACES)for(let k in window.FACES){let im=new Image();im.src=window.FACES[k];FACES[k]=im}};document.head.appendChild(sc)})();
 function faceImg(name){let im=FACES[name];return im&&im.complete&&im.naturalWidth?im:null}
 (function(){let sc=document.createElement('script');sc.src='players.js';sc.onload=()=>{if(window.PLAYERS){for(let k in window.PLAYERS){let im=new Image();im.src=window.PLAYERS[k];SPRITES[k]=im}playersReady=true}};document.head.appendChild(sc)})();
-function sprite(teamId,pose){let im=SPRITES[teamId+'_'+pose];return im&&im.complete&&im.naturalWidth?im:null}
+function sprite(teamId,pose){let im=SPRITES[teamId+'_'+pose]||SPRITES['seibu_'+pose];return im&&im.complete&&im.naturalWidth?im:null}
 const _pixCache=new WeakMap();
 function pixCanvas(im,sx,sy,sw,sh,ph){let key=[sx,sy,sw,sh,ph].map(v=>Math.round(v)).join(',');let m=_pixCache.get(im);if(!m){m={};_pixCache.set(im,m)}if(m[key])return m[key];let pw=Math.max(8,Math.round(ph*sw/sh));let c=document.createElement('canvas');c.width=pw;c.height=ph;let g=c.getContext('2d');g.filter='contrast(1.18) saturate(1.3)';g.drawImage(im,sx,sy,sw,sh,0,0,pw,ph);m[key]=c;return c}
 function drawPix(im,sx,sy,sw,sh,dx,dy,dw,dh,ph){let c=pixCanvas(im,sx,sy,sw,sh,ph||56);x.save();x.imageSmoothingEnabled=false;x.drawImage(c,dx,dy,dw,dh);x.restore()}
-function drawSprite(im,cx,footY,height){if(!im)return false;let w=im.naturalWidth/im.naturalHeight*height;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(cx,footY+3,w*.34,Math.max(3,height*.035),0,0,7);x.fill();drawPix(im,0,0,im.naturalWidth,im.naturalHeight,cx-w/2,footY-height,w,height,Math.max(28,Math.round(height/3)));return true}
+function drawSprite(im,cx,footY,height,teamId,pose){if(!im)return false;let w=im.naturalWidth/im.naturalHeight*height;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(cx,footY+3,w*.34,Math.max(3,height*.035),0,0,7);x.fill();drawPix(im,0,0,im.naturalWidth,im.naturalHeight,cx-w/2,footY-height,w,height,Math.max(28,Math.round(height/3)));if(teamId)drawJersey(teamId,pose||'field',cx-w/2,footY-height,w,height);return true}
+function drawJersey(teamId,pose,dx,dy,w,h){let j=JERSEYS[teamId];if(!j)return;let geo={bat:[.46,.36,.52],swing:[.46,.36,.52],pitch:[.55,.29,.46],field:[.62,.31,.5]}[pose]||[.55,.32,.5];let tx=dx+w*geo[0],ty=dy+h*geo[1],tw=w*geo[2];
+ x.save();x.beginPath();x.ellipse(tx,ty,tw/2,h*.11,0,0,7);x.clip();
+ if(j.pin){x.strokeStyle=j.pin;x.lineWidth=Math.max(1,h*.008);for(let i=-4;i<=4;i++){x.beginPath();x.moveTo(tx+i*tw/5,ty-h*.12);x.lineTo(tx+i*tw/5,ty+h*.12);x.stroke()}}
+ x.strokeStyle=j.trim;x.lineWidth=Math.max(1.5,h*.014);x.beginPath();x.moveTo(tx-tw*.32,ty-h*.1);x.lineTo(tx,ty+h*.02);x.lineTo(tx+tw*.32,ty-h*.1);x.stroke();
+ x.restore();
+ // chest wordmark in real team colours
+ x.save();x.translate(tx,ty+h*.015);x.rotate(pose==='bat'||pose==='swing'?-.06:0);x.textAlign='center';x.textBaseline='middle';
+ let fs=Math.max(7,Math.min(h*.085,tw*1.55/Math.max(4,j.word.length)));x.font='italic 900 '+fs+'px Georgia,serif';x.lineWidth=Math.max(2,fs*.28);x.strokeStyle='rgba(255,255,255,.92)';x.strokeText(j.word,0,0);x.fillStyle=j.main;x.fillText(j.word,0,0);x.restore();
+ // cap / helmet tint in team colour
+ let hg={bat:[.36,.135],swing:[.36,.135],pitch:[.52,.075],field:[.62,.075]}[pose]||[.55,.08];
+ x.save();x.globalAlpha=.55;x.fillStyle=j.cap;x.beginPath();x.ellipse(dx+w*hg[0],dy+h*hg[1],w*.17,h*.045,0,Math.PI,0);x.fill();x.restore()}
 const cv=document.getElementById('cv'),x=cv.getContext('2d');const W=844,H=390;
 const STADIUMS=['巨蛋球場','甲子園風球場','海濱球場'];
 const TEAMS=[
@@ -35,6 +46,7 @@ const TEAMS=[
 {id:'nipponham',name:'日本火腿鬥士',short:'火腿',color:'#c8102e',dark:'#6e0819',lineup:[['廣瀨哲朗',76,52,88],['田中幸雄',80,66,78],['片岡篤史',79,84,64],['冬希爾',82,92,56],['柏原純一',77,78,58],['白井一幸',75,64,74],['中島輝士',76,70,66],['島田誠',74,58,82],['高代延博',73,52,80]],bench:[['大宮龍男',72,66,56],['津末英明',73,62,70],['橋上秀樹',72,60,72]],pitchers:[['西崎幸廣',146,88,88],['柴田保光',144,85,88],['酒井光次郎',145,84,86],['島崎毅',147,84,82],['佐藤誠一',143,83,86]]},
 {id:'daiei',name:'福岡大榮鷹',short:'大榮',color:'#f2c200',dark:'#8a6d00',lineup:[['佐佐木誠',78,56,90],['岸川勝也',75,62,78],['山本和範',79,80,70],['門田博光',82,94,46],['藤本博史',76,72,62],['吉永幸一郎',77,76,64],['湯上谷竑志',75,64,76],['內之倉隆志',74,66,68],['井口忠仁',73,58,80]],bench:[['橫田久則',72,64,66],['增本宏',73,60,74],['香川伸行',74,70,54]],pitchers:[['村田兆治',148,86,84],['若田部健一',146,85,86],['斉藤貢',143,84,88],['池田親興',144,84,86],['吉田豐彥',142,85,88]]},
 {id:'lotte',name:'千葉羅德獵戶星',short:'羅德',color:'#333333',dark:'#111111',lineup:[['西村德文',78,50,92],['堀幸一',77,58,84],['初芝清',79,80,66],['橫田真之',76,78,60],['帕克',80,90,58],['阪本敏三',74,62,76],['定岡智秋',73,60,72],['高澤秀昭',75,66,78],['平井光親',72,54,82]],bench:[['園川一美',72,58,70],['成本年秀',73,62,68],['南渕時高',71,56,76]],pitchers:[['莊勝雄★',145,88,90],['小宮山悟',143,90,92],['伊良部秀輝',152,88,80],['河本育之',144,84,86],['青柳進',142,83,86]]}];
+const JERSEYS={seibu:{word:'Lions',main:'#1e6fd9',trim:'#0d3f86',cap:'#123f8f',pin:'#7db3e8'},giants:{word:'GIANTS',main:'#f47b20',trim:'#111111',cap:'#111111',pin:null},hiroshima:{word:'Carp',main:'#d92323',trim:'#7d0d0d',cap:'#c8102e',pin:'#e88a8a'},kintetsu:{word:'Buffaloes',main:'#7b2d8b',trim:'#c8102e',cap:'#4b1d63',pin:null},chunichi:{word:'Dragons',main:'#2456c8',trim:'#122f73',cap:'#123a8f',pin:null},yakult:{word:'Swallows',main:'#0a7a5c',trim:'#c8102e',cap:'#064a38',pin:null},taiyo:{word:'Whales',main:'#1a7ab8',trim:'#0d4a73',cap:'#1a5f86',pin:null},hanshin:{word:'Tigers',main:'#111111',trim:'#e8b400',cap:'#111111',pin:'#9a9a9a'},orix:{word:'BlueWave',main:'#123a8f',trim:'#37c8d9',cap:'#0a2154',pin:null},nipponham:{word:'Fighters',main:'#c8102e',trim:'#123a8f',cap:'#c8102e',pin:null},daiei:{word:'Hawks',main:'#111111',trim:'#f2c200',cap:'#111111',pin:null},lotte:{word:'ORIONS',main:'#111111',trim:'#555555',cap:'#111111',pin:'#9a9a9a'}};
 let screen='title',mode='pvc',gameType='quick',selTeam=0,oppTeam=1,selInnings=3,stadium=0,pickSide='sel',tour=null,stats=(()=>{try{let v=JSON.parse(localStorage.getItem('yakyu_stats')||'null');if(v&&['w','l','hr','champ'].every(k=>Number.isFinite(v[k])))return v}catch(e){}return{w:0,l:0,hr:0,champ:0}})(),muted=localStorage.getItem('yakyu_mute')==='1',audio=null;
 let G=null,msg='',msgT=0,cursor={x:422,y:300},keys={},buttons=[];
 function beep(f,d=.08,type='square',v=.12){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
@@ -158,7 +170,7 @@ function drawFieldBase(){
  x.fillStyle='#c98a4b';x.beginPath();x.ellipse(422,196,54,15,0,0,7);x.fill();x.fillStyle='#fff';x.fillRect(410,190,24,4)}
 function player(px,py,color,scale=1,teamId,pose='field',anim){
  let im=teamId?sprite(teamId,pose):null;
- if(im){if(anim){x.save();x.translate(px+(anim.dx||0),py+32*scale+(anim.dy||0));x.rotate(anim.rot||0);x.scale(1,anim.sy||1);drawSprite(im,0,0,86*scale);x.restore()}else drawSprite(im,px,py+32*scale,86*scale);return}
+ if(im){if(anim){x.save();x.translate(px+(anim.dx||0),py+32*scale+(anim.dy||0));x.rotate(anim.rot||0);x.scale(1,anim.sy||1);drawSprite(im,0,0,86*scale,teamId,pose);x.restore()}else drawSprite(im,px,py+32*scale,86*scale,teamId,pose);return}
  x.save();x.translate(px,py);x.scale(scale,scale);
  x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(0,30,17,5,0,0,7);x.fill();
  x.fillStyle='#f4f4f4';x.fillRect(-10,6,8,22);x.fillRect(3,6,8,22);x.fillStyle='#222';x.fillRect(-11,27,10,4);x.fillRect(2,27,10,4);
@@ -170,7 +182,7 @@ function player(px,py,color,scale=1,teamId,pose='field',anim){
 function drawBatter(px,py,color,num,teamId,walk){
  let swinging0=G&&Date.now()-G.swingT<380;
  let im=teamId?sprite(teamId,swinging0?'swing':'bat'):null;
- if(im){if(walk&&walk<1){let bob=Math.abs(Math.sin(Date.now()/90))*7;x.save();x.translate(px,py-bob);x.rotate(Math.sin(Date.now()/90)*.045);drawSprite(im,0,0,168);x.restore()}else drawSprite(im,px,py,168);return}
+ if(im){if(walk&&walk<1){let bob=Math.abs(Math.sin(Date.now()/90))*7;x.save();x.translate(px,py-bob);x.rotate(Math.sin(Date.now()/90)*.045);drawSprite(im,0,0,168,teamId,swinging0?'swing':'bat');x.restore()}else drawSprite(im,px,py,168,teamId,swinging0?'swing':'bat');return}
  let swinging=G&&Date.now()-G.swingT<380,k=swinging?(Date.now()-G.swingT)/380:0;
  x.save();x.translate(px,py);
  x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(0,4,34,7,0,0,7);x.fill();
@@ -207,6 +219,7 @@ function drawPitcherPortrait(pit,pitTeam){
   if(isFace)drawPix(pim,0,0,pim.naturalWidth,pim.naturalHeight,fx,fy,fw,fh,70);else drawPix(pim,pim.naturalWidth*.24,0,pim.naturalWidth*.52,pim.naturalHeight*.34,fx+6,fy-2,fw-12,fh+4,70);
   x.restore();
   x.fillStyle='rgba(5,25,48,.85)';x.fillRect(fx+fw-30,fy+6,24,26);x.fillStyle='#fff';x.font='900 19px system-ui';x.textAlign='center';x.fillText(String((G.pitcher[G.top?0:1]||0)+1),fx+fw-18,fy+25);
+  let pj=JERSEYS[pitTeam.id];if(pj){x.fillStyle='#fff';x.fillRect(fx,fy+fh-48,fw,22);if(pj.pin){x.strokeStyle=pj.pin;x.lineWidth=2;for(let i=0;i<12;i++){x.beginPath();x.moveTo(fx+8+i*14,fy+fh-48);x.lineTo(fx+8+i*14,fy+fh-26);x.stroke()}}x.strokeStyle=pj.trim;x.lineWidth=3;x.strokeRect(fx+1,fy+fh-47,fw-2,20);x.fillStyle=pj.main;x.font='italic 900 17px Georgia,serif';x.textAlign='center';x.fillText(pj.word,cx,fy+fh-32)}
   x.fillStyle='rgba(5,25,48,.85)';x.fillRect(fx+4,fy+fh-26,118,22);x.fillStyle='#fff';x.font='900 14px system-ui';x.textAlign='left';x.fillText(pit[0],fx+10,fy+fh-10);return}
  // shoulders / jersey
  x.fillStyle='#fff';x.beginPath();x.moveTo(cx-58,fy+fh);x.lineTo(cx-40,fy+104);x.lineTo(cx+40,fy+104);x.lineTo(cx+58,fy+fh);x.closePath();x.fill();
@@ -290,6 +303,7 @@ function drawHUD(batTeam,pitTeam){
  let bim=faceImg(bat[0])||sprite(batTeam.id,'bat');let bFace=!!faceImg(bat[0]);
  if(bim){x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();
   if(bFace)drawPix(bim,0,0,bim.naturalWidth,bim.naturalHeight,bx,by,bw,bh,48);else drawPix(bim,bim.naturalWidth*.05,0,bim.naturalWidth*.62,bim.naturalHeight*.40,bx+22,by-2,86,92,48);x.restore()}
+ let bj=JERSEYS[batTeam.id];if(bj){x.fillStyle='#fff';x.fillRect(bx,by+bh-20,bw,20);if(bj.pin){x.strokeStyle=bj.pin;x.lineWidth=2;for(let i=0;i<9;i++){x.beginPath();x.moveTo(bx+6+i*14,by+bh-20);x.lineTo(bx+6+i*14,by+bh);x.stroke()}}x.strokeStyle=bj.trim;x.lineWidth=2;x.strokeRect(bx+1,by+bh-19,bw-2,18);x.fillStyle=bj.main;x.font='italic 900 14px Georgia,serif';x.textAlign='center';x.fillText(bj.word,bx+bw/2,by+bh-5)}
  else{x.fillStyle='#f2c09a';x.beginPath();x.arc(bx+61,by+42,20,0,7);x.fill();
   x.fillStyle=batTeam.color;x.beginPath();x.arc(bx+61,by+34,21,Math.PI,0);x.fill();x.fillRect(bx+38,by+32,46,7)}
  }
