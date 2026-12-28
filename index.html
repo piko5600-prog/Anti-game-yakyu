@@ -35,13 +35,17 @@ const TEAMS=[
 {id:'nipponham',name:'日本火腿鬥士',short:'火腿',color:'#c8102e',dark:'#6e0819',lineup:[['廣瀨哲朗',76,52,88],['田中幸雄',80,66,78],['片岡篤史',79,84,64],['冬希爾',82,92,56],['柏原純一',77,78,58],['白井一幸',75,64,74],['中島輝士',76,70,66],['島田誠',74,58,82],['高代延博',73,52,80]],bench:[['大宮龍男',72,66,56],['津末英明',73,62,70],['橋上秀樹',72,60,72]],pitchers:[['西崎幸廣',146,88,88],['柴田保光',144,85,88],['酒井光次郎',145,84,86],['島崎毅',147,84,82],['佐藤誠一',143,83,86]]},
 {id:'daiei',name:'福岡大榮鷹',short:'大榮',color:'#f2c200',dark:'#8a6d00',lineup:[['佐佐木誠',78,56,90],['岸川勝也',75,62,78],['山本和範',79,80,70],['門田博光',82,94,46],['藤本博史',76,72,62],['吉永幸一郎',77,76,64],['湯上谷竑志',75,64,76],['內之倉隆志',74,66,68],['井口忠仁',73,58,80]],bench:[['橫田久則',72,64,66],['增本宏',73,60,74],['香川伸行',74,70,54]],pitchers:[['村田兆治',148,86,84],['若田部健一',146,85,86],['斉藤貢',143,84,88],['池田親興',144,84,86],['吉田豐彥',142,85,88]]},
 {id:'lotte',name:'千葉羅德獵戶星',short:'羅德',color:'#333333',dark:'#111111',lineup:[['西村德文',78,50,92],['堀幸一',77,58,84],['初芝清',79,80,66],['橫田真之',76,78,60],['帕克',80,90,58],['阪本敏三',74,62,76],['定岡智秋',73,60,72],['高澤秀昭',75,66,78],['平井光親',72,54,82]],bench:[['園川一美',72,58,70],['成本年秀',73,62,68],['南渕時高',71,56,76]],pitchers:[['莊勝雄★',145,88,90],['小宮山悟',143,90,92],['伊良部秀輝',152,88,80],['河本育之',144,84,86],['青柳進',142,83,86]]}];
-let screen='title',mode='pvc',gameType='quick',selTeam=0,oppTeam=1,selInnings=3,stadium=0,pickSide='sel',tour=null,stats=JSON.parse(localStorage.getItem('yakyu_stats')||'{"w":0,"l":0,"hr":0,"champ":0}'),muted=localStorage.getItem('yakyu_mute')==='1',audio=null;
+let screen='title',mode='pvc',gameType='quick',selTeam=0,oppTeam=1,selInnings=3,stadium=0,pickSide='sel',tour=null,stats=(()=>{try{let v=JSON.parse(localStorage.getItem('yakyu_stats')||'null');if(v&&['w','l','hr','champ'].every(k=>Number.isFinite(v[k])))return v}catch(e){}return{w:0,l:0,hr:0,champ:0}})(),muted=localStorage.getItem('yakyu_mute')==='1',audio=null;
 let G=null,msg='',msgT=0,cursor={x:422,y:300},keys={},buttons=[];
 function beep(f,d=.08,type='square',v=.12){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
 function crowd(){beep(520,.25,'sawtooth',.05);setTimeout(()=>beep(660,.3,'sawtooth',.05),90)}
-function newGame(){G={inning:1,top:true,outs:0,balls:0,strikes:0,bases:[0,0,0],score:[0,0],hits:[0,0],hr:[0,0],order:[0,0],pitcher:[0,0],pitches:[0,0],phase:'wait',t:0,ball:null,pitchType:'速球',result:'',resultT:0,swingT:0,field:null,over:false,maxInning:selInnings,lineups:[TEAMS[oppTeam].lineup.map(a=>a.slice()),TEAMS[selTeam].lineup.map(a=>a.slice())],bench:[TEAMS[oppTeam].bench.map(a=>a.slice()),TEAMS[selTeam].bench.map(a=>a.slice())],today:[Array.from({length:9},()=>[]),Array.from({length:9},()=>[])]};startAtBat()}
+function autoThrow(){if(battingHuman()&&!pitchingHuman()&&G.phase==='wait'&&!G.busy){if(walkK()<1){later(450,autoThrow);return}msg=turnPrompt();throwPitch()}}
+function later(ms,fn){let g=G;setTimeout(()=>{if(G===g&&screen==='game')fn()},ms)}
+function newGame(){G={busy:false,usedPitchers:[[0],[0]],inning:1,top:true,outs:0,balls:0,strikes:0,bases:[0,0,0],score:[0,0],hits:[0,0],hr:[0,0],order:[0,0],pitcher:[0,0],pitches:[0,0],phase:'wait',t:0,ball:null,pitchType:'速球',result:'',resultT:0,swingT:0,field:null,over:false,maxInning:selInnings,lineups:[TEAMS[oppTeam].lineup.map(a=>a.slice()),TEAMS[selTeam].lineup.map(a=>a.slice())],bench:[TEAMS[oppTeam].bench.map(a=>a.slice()),TEAMS[selTeam].bench.map(a=>a.slice())],today:[Array.from({length:9},()=>[]),Array.from({length:9},()=>[])]};startAtBat()}
 function tourLadder(){return TEAMS.map((t,i)=>i).filter(i=>i!==selTeam).sort((a,b)=>teamPower(a)-teamPower(b))}
 function teamPower(i){let t=TEAMS[i];return t.lineup.reduce((s,b)=>s+b[1]+b[2],0)/9+t.pitchers[0][1]}
+function validTour(v){return !!(v&&Number.isInteger(v.sel)&&v.sel>=0&&v.sel<12&&Array.isArray(v.ladder)&&v.ladder.length===11&&v.ladder.every(i=>Number.isInteger(i)&&i>=0&&i<12&&i!==v.sel)&&new Set(v.ladder).size===11&&Number.isInteger(v.idx)&&v.idx>=0&&v.idx<=10)}
+function loadTour(){try{let v=JSON.parse(localStorage.getItem('yakyu_tour')||'null');if(validTour(v))return v;if(v)localStorage.removeItem('yakyu_tour')}catch(e){localStorage.removeItem('yakyu_tour')}return null}
 function saveTour(){if(tour)localStorage.setItem('yakyu_tour',JSON.stringify(tour));else localStorage.removeItem('yakyu_tour')}
 function saveStats(){localStorage.setItem('yakyu_stats',JSON.stringify(stats))}
 function battingTeam(){return G.top?oppTeam:selTeam}
@@ -52,18 +56,19 @@ function batLabel(){return mode==='pvp'?(G.top?'2P':'1P'):'你'}
 function pitLabel(){return mode==='pvp'?(G.top?'1P':'2P'):'你'}
 function turnPrompt(){return mode==='pvp'?`${pitLabel()}投球！${batLabel()}準備打擊`:(isPlayerBatting()?'你的打擊！移動游標，按揮棒':'你的投球！選球種，點好球帶位置')}
 function curBatter(){let side=G.top?0:1;return G.lineups[side][G.order[side]%9]}
+function nextPitcher(){let idx=G.top?0:1;for(let i=0;i<5;i++)if(!G.usedPitchers[idx].includes(i))return i;return -1}
 function curPitcher(){let idx=G.top?0:1;let t=TEAMS[G.top?selTeam:oppTeam];return t.pitchers[G.pitcher[idx]]}
 function recordToday(label){let side=G.top?0:1,a=G.today[side][G.order[side]%9];a.push(label);if(a.length>4)a.shift()}
 function batterStats(bat){return{avg:(0.185+bat[1]*0.00115).toFixed(3).replace(/^0/,''),hr:Math.max(1,Math.round((bat[2]-42)*0.58))}}
-function startAtBat(){G.balls=0;G.strikes=0;G.phase='wait';G.showPhotos=true;G.t=0;G.ball=null;G.result='';G.walkStart=Date.now();G.warmed=false;let bat=curBatter();msg=bat[0]+' 走進打擊區…';if(battingHuman()&&!pitchingHuman()){setTimeout(()=>{if(G&&battingHuman()&&!pitchingHuman()&&G.phase==='wait'){msg=turnPrompt();throwPitch()}},1750)}else setTimeout(()=>{if(G&&pitchingHuman()&&G.phase==='wait')msg=turnPrompt()},1250)}
+function startAtBat(keepWalk){G.balls=0;G.strikes=0;G.phase='wait';G.busy=false;G.showPhotos=true;G.t=0;G.ball=null;G.result='';if(!keepWalk){G.walkStart=Date.now();G.warmed=false}let bat=curBatter();msg=bat[0]+' 走進打擊區…';if(battingHuman()&&!pitchingHuman()){later(1750,autoThrow)}else later(1250,()=>{if(pitchingHuman()&&G.phase==='wait')msg=turnPrompt()})}
 function walkK(){if(!G||!G.walkStart)return 1;return Math.min(1,(Date.now()-G.walkStart)/1150)}
-function throwPitch(tx,ty){if(!G||G.phase==='windup'||G.phase==='pitch')return;let p=curPitcher();let speed=p[1]+Math.round((Math.random()-.5)*6);let type=G.pitchType;if(battingHuman()&&!pitchingHuman()){type=['速球','曲球','滑球','指叉'][Math.floor(Math.random()*4)];tx=380+Math.random()*84;ty=255+Math.random()*85;if(Math.random()<.22){tx+=Math.random()<.5?-55:55}}
+function throwPitch(tx,ty){if(!G||G.busy||G.phase==='windup'||G.phase==='pitch')return;let p=curPitcher();let speed=p[1]+Math.round((Math.random()-.5)*6);let type=G.pitchType;if(battingHuman()&&!pitchingHuman()){type=['速球','曲球','滑球','指叉'][Math.floor(Math.random()*4)];tx=380+Math.random()*84;ty=255+Math.random()*85;if(Math.random()<.22){tx+=Math.random()<.5?-55:55}}
  G.showPhotos=false;G.windup={t:0,dur:.72,tx,ty,type,speed};G.phase='windup';msg=curPitcher()[0]+' 抬腿出手…'}
 function releasePitch(){let w=G.windup;G.ball={x:422,y:158,tx:w.tx,ty:w.ty,t:0,dur:w.type==='速球'?.62:w.type==='指叉'?.78:.88,type:w.type,speed:w.speed,swung:false};G.phase='pitch';G.releaseT=Date.now();G.pitches[G.top?0:1]++;beep(300,.06);if(battingHuman())msg=w.type+' '+w.speed+'km！'+(mode==='pvp'?` ${batLabel()}揮棒！`:'')}
 function swing(){if(!G||!battingHuman())return;G.swingT=Date.now();beep(760,.05,'square',.06);if(G.phase!=='pitch'||!G.ball){msg='等投手出手再揮棒！';return}if(G.ball.swung)return;G.ball.swung=true;let b=G.ball;let timing=Math.abs(b.t-b.dur);let dist=Math.hypot(cursor.x-b.tx,cursor.y-b.ty);let bat=curBatter();let pull=cursor.y>315?1.18:1;
  if(timing>.20||dist>78){strike('空揮！')}else if(timing>.13||dist>52){foul()}else{let power=(bat[2]/100)*pull*(1-timing*2.2)*(1-dist/180)+Math.random()*.25;hitBall(power)}}
-function strike(s){G.strikes++;msg=s;beep(180,.15);showResult('STRIKE');if(G.strikes>=3){recordToday('三振');outPlay('三振出局！')}else{G.phase='wait';if(battingHuman()&&!pitchingHuman())setTimeout(()=>{if(G&&battingHuman()&&!pitchingHuman()&&G.phase==='wait')throwPitch()},1000);else setTimeout(()=>{if(G&&G.phase==='wait')msg=turnPrompt()},900)}}
-function foul(){msg='界外球';showResult('FOUL');if(G.strikes<2)G.strikes++;G.phase='wait';if(battingHuman()&&!pitchingHuman())setTimeout(()=>{if(G&&battingHuman()&&!pitchingHuman()&&G.phase==='wait')throwPitch()},1000);else setTimeout(()=>{if(G&&G.phase==='wait')msg=turnPrompt()},900)}
+function strike(s){G.strikes++;msg=s;beep(180,.15);showResult('STRIKE');if(G.strikes>=3){recordToday('三振');outPlay('三振出局！')}else{G.phase='wait';if(battingHuman()&&!pitchingHuman())later(1000,autoThrow);else later(900,()=>{if(G.phase==='wait')msg=turnPrompt()})}}
+function foul(){msg='界外球';showResult('FOUL');if(G.strikes<2)G.strikes++;G.phase='wait';if(battingHuman()&&!pitchingHuman())later(1000,autoThrow);else later(900,()=>{if(G.phase==='wait')msg=turnPrompt()})}
 function showResult(s){G.result=s;G.resultT=Date.now()}
 function hitBall(power){let basesHit=power>1.02?4:power>.88?3:power>.68?2:power>.42?1:0;beep(900,.12,'square',.18);crowd();
  recordToday(basesHit===0?'凡打':basesHit===4?'本壘打':'安打');if(basesHit===0){showResult('OUT');outPlay('擊出滾地球，出局！');return}
@@ -71,10 +76,10 @@ function hitBall(power){let basesHit=power>1.02?4:power>.88?3:power>.68?2:power>
  G.hits[G.top?0:1]++;if(basesHit===4)G.hr[G.top?0:1]++;let runs=0;let nb=[0,0,0];
  for(let i=2;i>=0;i--){if(G.bases[i]){let dest=i+basesHit;if(dest>=3)runs++;else nb[dest]=1}}
  if(basesHit>=4)runs++;else nb[basesHit-1]=1;G.bases=nb;G.score[G.top?0:1]+=runs;msg=(basesHit===4?'全壘打！':'安打！')+(runs?` 得 ${runs} 分`:'');
- G.phase='field';G.field={t:0,basesHit};setTimeout(nextBatter,1800)}
-function outPlay(s){G.outs++;msg=s;G.phase='wait';setTimeout(()=>{if(G.outs>=3)changeSide();else nextBatter()},1300)}
+ G.phase='field';G.busy=true;G.field={t:0,basesHit};later(1800,nextBatter)}
+function outPlay(s){G.outs++;msg=s;G.phase='wait';G.busy=true;later(1300,()=>{if(G.outs>=3)changeSide();else nextBatter()})}
 function nextBatter(){G.order[G.top?0:1]++;startAtBat()}
-function changeSide(){if(Math.abs(G.score[0]-G.score[1])>=10&&G.inning>=3){msg='10分差提前結束！';endGame();return}if(!G.top){if(G.inning>=G.maxInning){if(G.score[0]===G.score[1]){G.maxInning++;msg='平手延長賽！'}else{endGame();return}}G.inning++}G.top=!G.top;G.outs=0;G.bases=[0,0,0];msg=(mode==='pvp'?'攻守交換！':'')+(G.top?`${G.inning}局上`:`${G.inning}局下`)+(mode==='pvp'?` ${batLabel()}打擊・${pitLabel()}投球`:'');setTimeout(startAtBat,900)}
+function changeSide(){if(Math.abs(G.score[0]-G.score[1])>=10&&G.inning>=3){msg='10分差提前結束！';endGame();return}if(!G.top){if(G.inning>=G.maxInning){if(G.score[0]===G.score[1]){G.maxInning++;msg='平手延長賽！'}else{endGame();return}}G.inning++}G.top=!G.top;G.outs=0;G.bases=[0,0,0];msg=(mode==='pvp'?'攻守交換！':'')+(G.top?`${G.inning}局上`:`${G.inning}局下`)+(mode==='pvp'?` ${batLabel()}打擊・${pitLabel()}投球`:'');G.showPhotos=true;G.walkStart=Date.now();G.warmed=false;later(900,()=>startAtBat(true))}
 function endGame(){if(G.over)return;G.over=true;screen='over';crowd();
  if(mode==='pvc'){let win=G.score[1]>G.score[0];stats[win?'w':'l']++;stats.hr+=G.hr[1];
   if(gameType==='tour'&&tour){if(win){tour.wins++;tour.idx++;if(tour.idx>=tour.ladder.length){stats.champ++;tour.champion=true;localStorage.removeItem('yakyu_tour')}else saveTour()}else saveTour()}
@@ -84,7 +89,7 @@ function aiAtBatResolve(){let b=G.ball;let bat=curBatter();let inZone=b.tx>375&&
  G.swingT=Date.now();let quality=(bat[1]+bat[2])/200 - (curPitcher()[2]/130) + Math.random()*.55;
  if(quality<.18)strikeAI('空揮三振！');else if(quality<.34){msg='界外球';showResult('FOUL');if(G.strikes<2)G.strikes++;G.phase='wait'}else hitBall(quality)}
 function strikeAI(s){G.strikes++;msg=s;showResult('STRIKE');beep(180,.15);if(G.strikes>=3){recordToday('三振');outPlay('三振出局！')}else G.phase='wait'}
-function ballCall(){G.balls++;msg='壞球';showResult('BALL');if(G.balls>=4){msg='四壞球保送';recordToday('四球');advanceWalk();setTimeout(nextBatter,1200)}else G.phase='wait'}
+function ballCall(){G.balls++;msg='壞球';showResult('BALL');if(G.balls>=4){msg='四壞球保送';recordToday('四球');advanceWalk();G.busy=true;later(1200,nextBatter)}else G.phase='wait'}
 function advanceWalk(){if(G.bases[0]&&G.bases[1]&&G.bases[2])G.score[G.top?0:1]++;else if(G.bases[0]&&G.bases[1])G.bases[2]=1;else if(G.bases[0])G.bases[1]=1;G.bases[0]=1}
 let last=performance.now();
 function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
@@ -92,7 +97,7 @@ function update(dt){if(keys.ArrowLeft)cursor.x-=420*dt;if(keys.ArrowRight)cursor
  if(G&&G.walkStart&&!G.warmed&&walkK()>=1){G.warmed=true;G.swingT=Date.now();beep(700,.05,'square',.05)}
  if(G&&G.phase==='windup'&&G.windup){G.windup.t+=dt;if(G.windup.t>=G.windup.dur)releasePitch()}
  if(G&&G.phase==='pitch'&&G.ball){G.ball.t+=dt;let b=G.ball;let k=Math.min(1,b.t/b.dur);b.x=422+(b.tx-422)*k+(b.type==='曲球'?Math.sin(k*Math.PI)*34:b.type==='滑球'?-Math.sin(k*Math.PI)*26:0);b.y=158+(b.ty-158)*k*k;
-  if(b.t>=b.dur+.18&&!b.swung){b.swung=true;if(battingHuman()){let inZone=b.tx>375&&b.tx<470&&b.ty>245&&b.ty<350;if(inZone)strike('看著好球進壘！');else{G.balls++;msg='壞球';showResult('BALL');if(G.balls>=4){recordToday('四球');advanceWalk();msg='四壞球保送';setTimeout(nextBatter,1200)}else{G.phase='wait';if(!pitchingHuman())setTimeout(()=>{if(G&&battingHuman()&&!pitchingHuman()&&G.phase==='wait')throwPitch()},900);else setTimeout(()=>{if(G&&G.phase==='wait')msg=turnPrompt()},900)}}}else aiAtBatResolve()}}
+  if(b.t>=b.dur+.18&&!b.swung){b.swung=true;if(battingHuman()){let inZone=b.tx>375&&b.tx<470&&b.ty>245&&b.ty<350;if(inZone)strike('看著好球進壘！');else{G.balls++;msg='壞球';showResult('BALL');if(G.balls>=4){recordToday('四球');advanceWalk();msg='四壞球保送';G.busy=true;later(1200,nextBatter)}else{G.phase='wait';if(!pitchingHuman())later(900,autoThrow);else later(900,()=>{if(G.phase==='wait')msg=turnPrompt()})}}}else aiAtBatResolve()}}
  if(G&&G.phase==='field'&&G.field)G.field.t+=dt}
 function rr(x0,y0,w,h,r){x.beginPath();x.roundRect(x0,y0,w,h,r)}
 function btn(id,x0,y0,w,h,label,fill,fg='#fff',fs=17){buttons.push({id,x:x0,y:y0,w,h});x.fillStyle=fill;rr(x0,y0,w,h,10);x.fill();x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;x.stroke();x.fillStyle=fg;x.font=`800 ${fs}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.fillText(label,x0+w/2,y0+h/2)}
@@ -113,13 +118,13 @@ function drawTitle(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#79
   x.strokeStyle=selTeam===i?'#e63946':oppTeam===i?'#123a6d':'rgba(255,255,255,.55)';x.lineWidth=selTeam===i||oppTeam===i?4:2;x.stroke();
   drawFlag(t,gx+4,gy+3,112,50);
   if(selTeam===i||oppTeam===i){x.fillStyle=selTeam===i?'#e63946':'#123a6d';x.beginPath();x.arc(gx+14,gy+14,11,0,7);x.fill();x.fillStyle='#fff';x.font='900 13px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(selTeam===i?'▶':'◆',gx+14,gy+15)}});
- let saved=null;try{saved=JSON.parse(localStorage.getItem('yakyu_tour')||'null')}catch(e){}
+ let saved=loadTour();
  let tourInfo='';
  if(gameType==='tour'){let lad=tourLadder();let idx=(tour&&tour.sel===selTeam)?tour.idx:0;tourInfo=`對抗賽 ${idx}/11勝・下一戰 ${TEAMS[lad[Math.min(idx,10)]].name}（難度漸高）`}
  x.fillStyle='rgba(0,0,0,.5)';rr(142,224,560,58,14);x.fill();x.fillStyle='#fff';x.font='800 19px system-ui';
  if(gameType==='tour'){let lad=tourLadder(),idx=(tour&&tour.sel===selTeam)?tour.idx:0;
   x.textAlign='center';x.fillText(`對抗賽 ${idx}/11勝・下一戰`,360,248);drawFlag(TEAMS[lad[Math.min(idx,10)]],492,224,110,54)}
- else{drawFlag(TEAMS[selTeam],228,224,150,54);x.textAlign='center';x.fillText('VS',422,254);drawFlag(TEAMS[oppTeam],466,224,150,54)}
+ else{drawFlag(TEAMS[selTeam],228,226,150,42);x.textAlign='center';x.fillText('VS',422,254);drawFlag(TEAMS[oppTeam],466,226,150,42)}
  x.font='14px system-ui';
  x.fillText(`先發 ${TEAMS[selTeam].pitchers[0][0]} vs ${TEAMS[oppTeam].pitchers[0][0]}・板凳 ${TEAMS[selTeam].bench.map(b=>b[0]).join('、')}`,422,272);
  x.fillText(`戰績 ${stats.w}勝${stats.l}敗・全壘打${stats.hr}・日本一${stats.champ}次・★台灣選手`,422,290);
@@ -242,10 +247,10 @@ function drawGame(){drawFieldBase();let batTeam=TEAMS[battingTeam()],pitTeam=TEA
  if(G.result&&Date.now()-G.resultT<1300){x.textAlign='center';x.font='900 62px system-ui';x.lineWidth=11;x.strokeStyle='#7d0d0d';x.strokeText(G.result,422,232);x.fillStyle='#ffd84d';x.fillText(G.result,422,232)}
  // controls (kept clear of bottom data boxes)
  if(battingHuman()){btn('bunt',712,246,58,34,'短打','rgba(18,58,109,.92)','#fff',16);btn('steal',774,246,58,34,'盜壘','rgba(18,58,109,.92)','#fff',16);btn('swing',712,286,120,66,mode==='pvp'?batLabel()+'揮棒':'揮棒','#e63946','#fff',mode==='pvp'?24:30)}
- if(pitchingHuman()&&G.phase==='wait'){['速球','曲球','滑球','指叉'].forEach((t,i)=>btn('pitch'+t,252+i*86,326,80,46,t,G.pitchType===t?'#e63946':'rgba(18,58,109,.94)','#fff',18));
+ if(pitchingHuman()&&G.phase==='wait'&&!G.busy){['速球','曲球','滑球','指叉'].forEach((t,i)=>btn('pitch'+t,252+i*86,326,80,46,t,G.pitchType===t?'#e63946':'rgba(18,58,109,.94)','#fff',18));
   x.fillStyle='rgba(0,0,0,.6)';rr(262,292,320,28,14);x.fill();x.fillStyle='#fff';x.font='800 14px system-ui';x.textAlign='center';x.fillText(mode==='pvp'?`${pitLabel()}選球種後，點好球帶投球`:'選球種後，點好球帶投球',422,306)}
- if(G.phase==='wait'&&battingHuman()&&G.bench[G.top?0:1].length)btn('pinch',10,276,86,30,'代打 '+G.bench[G.top?0:1][0][0],'rgba(230,57,70,.92)','#fff',13);
- if(G.phase==='wait'&&pitchingHuman())btn('relief',104,276,110,30,'換投 '+TEAMS[G.top?selTeam:oppTeam].pitchers[(G.pitcher[G.top?0:1]+1)%5][0],'rgba(230,57,70,.92)','#fff',13);
+ if(G.phase==='wait'&&!G.busy&&battingHuman()&&G.bench[G.top?0:1].length)btn('pinch',10,276,86,30,'代打 '+G.bench[G.top?0:1][0][0],'rgba(230,57,70,.92)','#fff',13);
+ if(G.phase==='wait'&&!G.busy&&pitchingHuman()){let np=nextPitcher();if(np>=0)btn('relief',104,276,110,30,'換投 '+TEAMS[G.top?selTeam:oppTeam].pitchers[np][0],'rgba(230,57,70,.92)','#fff',13)}
  btn('quit',10,312,70,30,'回選單','rgba(18,58,109,.88)','#fff',14);btn('mute',86,312,70,30,muted?'靜音':'音效','rgba(18,58,109,.88)','#fff',14)}
 function lampRow(label,n,total,color,lx,ly){x.fillStyle='#fff';x.font='900 15px system-ui';x.textAlign='left';x.fillText(label,lx,ly+5);
  for(let i=0;i<total;i++){x.fillStyle=i<n?color:'rgba(255,255,255,.22)';x.beginPath();x.arc(lx+24+i*19,ly,7,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=1;x.stroke()}}
@@ -289,8 +294,8 @@ function drawHUD(batTeam,pitTeam){
  }
  // ---- order + name, big white with shadow (photo: 3. 愛甲) ----
  x.textAlign='left';x.font='900 30px system-ui';
- x.fillStyle='rgba(0,0,0,.55)';x.fillText(`${order}. ${bat[0]}`,bx+3,by+bh+25);
- x.fillStyle='#fff';x.fillText(`${order}. ${bat[0]}`,bx,by+bh+22);
+ x.fillStyle='rgba(0,0,0,.55)';x.fillText(`${order}. ${bat[0]}`,bx+3,by+bh+20);
+ x.fillStyle='#fff';x.fillText(`${order}. ${bat[0]}`,bx,by+bh+17);
  // ---- avg / HR box (photo: 率.243 本.21) ----
  let sy=by+bh+34;
  x.fillStyle='rgba(8,30,24,.88)';x.fillRect(bx,sy,268,42);x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(bx,sy,268,42);
@@ -326,17 +331,17 @@ function handle(id){if(id==='mute'){muted=!muted;localStorage.setItem('yakyu_mut
   if(gameType==='tour'||pickSide==='sel'){selTeam=i;if(oppTeam===selTeam)oppTeam=(selTeam+1)%12}
   else{oppTeam=i;if(oppTeam===selTeam)selTeam=(oppTeam+1)%12}
   return}
- if(id==='tourcont'){let sv=null;try{sv=JSON.parse(localStorage.getItem('yakyu_tour')||'null')}catch(e){}
+ if(id==='tourcont'){let sv=loadTour();
   if(sv){tour=sv;selTeam=sv.sel;oppTeam=sv.ladder[sv.idx];gameType='tour';mode='pvc';screen='game';document.getElementById('rotate').classList.add('show');newGame();crowd()}return}
  if(id==='start'){if(gameType==='tour'){mode='pvc';tour={sel:selTeam,ladder:tourLadder(),idx:0,wins:0};oppTeam=tour.ladder[0];saveTour()}
   screen='game';document.getElementById('rotate').classList.add('show');newGame();crowd();return}
- if(id==='pinch'&&G&&G.phase==='wait'){let side=G.top?0:1;if(G.bench[side].length){let b=G.bench[side].shift();G.lineups[side][G.order[side]%9]=b;msg='代打 '+b[0]+' 上場！';G.showPhotos=true;G.walkStart=Date.now();G.warmed=false;crowd()}return}
- if(id==='relief'&&G&&G.phase==='wait'){let idx=G.top?0:1;G.pitcher[idx]=(G.pitcher[idx]+1)%5;G.pitches[idx]=0;msg='換投 '+curPitcher()[0]+' 登板！';crowd();return}
- if(id==='swing')swing();if(id==='bunt'){if(battingHuman()&&G.phase==='pitch'){G.ball.swung=true;if(Math.random()<.65){msg='短打推進';recordToday('犧打');showResult('FAIR');if(G.bases[0]&&!G.bases[1])G.bases[1]=1;outPlay('短打成功，跑者推進')}else foul()}}
- if(id==='steal'){if(G.bases[0]&&!G.bases[1]){if(Math.random()<.72){G.bases[0]=0;G.bases[1]=1;msg='盜壘成功！'}else{G.bases[0]=0;outPlay('盜壘被抓到！')}}else msg='目前不能盜壘'}
+ if(id==='pinch'&&G&&G.phase==='wait'&&!G.busy){let side=G.top?0:1;if(G.bench[side].length){let b=G.bench[side].shift();G.lineups[side][G.order[side]%9]=b;G.today[side][G.order[side]%9]=[];msg='代打 '+b[0]+' 上場！';G.showPhotos=true;G.walkStart=Date.now();G.warmed=false;crowd()}return}
+ if(id==='relief'&&G&&G.phase==='wait'&&!G.busy){let idx=G.top?0:1,np=nextPitcher();if(np<0){msg='投手已用完';return}G.pitcher[idx]=np;G.usedPitchers[idx].push(np);G.pitches[idx]=0;G.showPhotos=true;msg='換投 '+curPitcher()[0]+' 登板！';crowd();return}
+ if(id==='swing')swing();if(id==='bunt'){if(battingHuman()&&G.phase==='pitch'&&G.ball&&!G.ball.swung){G.ball.swung=true;if(Math.random()<.65){let adv=G.bases[0]&&!G.bases[1];if(adv)G.bases[1]=1;recordToday(adv?'犧打':'凡打');showResult('FAIR');outPlay(adv?'短打成功，跑者推進':'短打被處理，出局')}else foul()}else if(battingHuman())msg='投球時再按短打'}
+ if(id==='steal'){if(G.phase!=='wait'||G.busy){msg='等下一球再盜壘'}else if(G.bases[0]&&!G.bases[1]){if(Math.random()<.72){G.bases[0]=0;G.bases[1]=1;msg='盜壘成功！'}else{G.bases[0]=0;G.outs++;msg='盜壘被抓到！';G.phase='wait';G.busy=true;later(1100,()=>{if(G.outs>=3)changeSide();else{G.busy=false;msg=turnPrompt();if(battingHuman()&&!pitchingHuman())later(700,autoThrow)}})}}else msg='目前不能盜壘'}
  if(id.startsWith('pitch'))G.pitchType=id.slice(5);
  if(id==='quit'||id==='quit2'){screen='title';G=null;document.getElementById('rotate').classList.add('show')}
- if(id==='again'){if(gameType==='tour'&&tour&&!tour.champion){oppTeam=tour.ladder[tour.idx];screen='game';newGame();crowd()}else{screen='title';document.getElementById('rotate').classList.add('show')}}}
+ if(id==='again'){if(gameType==='tour'&&tour&&!tour.champion){oppTeam=tour.ladder[tour.idx];screen='game';newGame();crowd()}else{screen='game';newGame();crowd()}}}
 addEventListener('keydown',e=>{keys[e.key]=true;if(e.code==='Space'){e.preventDefault();if(screen==='game')swing()}});
 addEventListener('keyup',e=>keys[e.key]=false);
 document.getElementById('stay').onclick=()=>document.getElementById('rotate').classList.remove('show');
