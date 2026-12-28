@@ -1,12 +1,12 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>懷舊職棒街機</title><link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#123a6d"><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#07182e;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;overflow:hidden}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#1d5b8f,#07182e 70%)}
-canvas{width:100vw;height:100vh;display:block;touch-action:none}
+canvas{width:min(100vw,216.41vh);height:min(100vh,46.21vw);display:block;touch-action:none}
 #rotate{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,18,36,.94);color:#fff;z-index:9;text-align:center;padding:24px}
 #rotate b{font-size:28px;color:#ffd84d}#rotate p{line-height:1.7}#rotate button{font-size:18px;padding:12px 22px;border:0;border-radius:12px;background:#ffd84d;font-weight:800}
 @media(orientation:portrait){#rotate.show{display:flex}}
 </style></head><body><div id="wrap"><canvas id="cv" width="844" height="390"></canvas></div>
-<div id="rotate"><div><b>請將手機轉成橫向</b><p>懷舊職棒街機是橫向滿版遊戲。<br>若沒有跟著轉，請關閉「直向鎖定」。</p><button id="stay">仍要直向遊玩</button></div></div>
+<div id="rotate" class="show"><div><b>請將手機轉成橫向</b><p>開頭選單與比賽都是橫向滿版。<br>若沒有跟著轉，請關閉「直向鎖定」。</p><button id="stay">仍要直向遊玩</button></div></div>
 <script>
 const SPRITES={},FACES={},FLAGS={};let playersReady=false;
 (function(){let sc=document.createElement('script');sc.src='flags.js';sc.onload=()=>{if(window.FLAGS)for(let k in window.FLAGS){let im=new Image();im.src=window.FLAGS[k];FLAGS[k]=im}};document.head.appendChild(sc)})();
@@ -330,8 +330,8 @@ function handle(id){if(id==='mute'){muted=!muted;localStorage.setItem('yakyu_mut
  if(id==='swing')swing();if(id==='bunt'){if(battingHuman()&&G.phase==='pitch'){G.ball.swung=true;if(Math.random()<.65){msg='短打推進';recordToday('犧打');showResult('FAIR');if(G.bases[0]&&!G.bases[1])G.bases[1]=1;outPlay('短打成功，跑者推進')}else foul()}}
  if(id==='steal'){if(G.bases[0]&&!G.bases[1]){if(Math.random()<.72){G.bases[0]=0;G.bases[1]=1;msg='盜壘成功！'}else{G.bases[0]=0;outPlay('盜壘被抓到！')}}else msg='目前不能盜壘'}
  if(id.startsWith('pitch'))G.pitchType=id.slice(5);
- if(id==='quit'||id==='quit2'){screen='title';G=null}
- if(id==='again'){if(gameType==='tour'&&tour&&!tour.champion){oppTeam=tour.ladder[tour.idx];screen='game';newGame();crowd()}else screen='title'}}
+ if(id==='quit'||id==='quit2'){screen='title';G=null;document.getElementById('rotate').classList.add('show')}
+ if(id==='again'){if(gameType==='tour'&&tour&&!tour.champion){oppTeam=tour.ladder[tour.idx];screen='game';newGame();crowd()}else{screen='title';document.getElementById('rotate').classList.add('show')}}}
 addEventListener('keydown',e=>{keys[e.key]=true;if(e.code==='Space'){e.preventDefault();if(screen==='game')swing()}});
 addEventListener('keyup',e=>keys[e.key]=false);
 document.getElementById('stay').onclick=()=>document.getElementById('rotate').classList.remove('show');
