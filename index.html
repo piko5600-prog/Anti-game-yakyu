@@ -221,7 +221,7 @@ function drawOverlay(){if(!overlay)return;rect(0,0,844,390,'rgba(0,0,20,.72)');b
  if(overlay==='pitch'){let pitIdx=batSide()===0?1:0,t=pitTeam();
   txt('投手交代  換投',422,52,30,'#fff');txt(t.name+'  （已登板不可再上場）',422,84,16,'#ffe600');
   t.pitchers.forEach((pp,i)=>{let used=G.usedPit[pitIdx].includes(i),cur=selPitcher[pitIdx]===i;
-   btn(272,104+i*46,300,40,pp[0]+'  '+handOf(pp[0])+'投  ERA '+(2.4+(90-pp[2])/20).toFixed(2)+'  STR '+pp[2]+(cur?'  登板中':used?'  已退場':''),()=>{if(cur){say(pp[0]+' 正在登板中');return}if(used){say(pp[0]+' 已退場，不能再上場');return}selPitcher[pitIdx]=i;G.usedPit[pitIdx].push(i);G.pitches[pitIdx]=0;overlay=null;banner('投手交代',pp[0]);afterPitch()},{bg:used?'#333':'rgba(0,0,90,.95)',fg:used?'#888':'#fff',fs:16})})}
+   btn(272,104+i*46,300,40,pp[0]+'  '+handOf(pp[0])+'投  ERA '+(2.4+(90-pp[2])/20).toFixed(2)+'  STR '+pp[2]+(cur?'  登板中':used?'  已退場':''),()=>{if(cur){say(pp[0]+' 正在登板中');return}if(used){say(pp[0]+' 已退場，不能再上場');return}selPitcher[pitIdx]=i;G.usedPit[pitIdx].push(i);G.pitches[pitIdx]=0;overlay=null;G.photo=true;banner('投手交代',pp[0]);afterPitch()},{bg:used?'#333':'rgba(0,0,90,.95)',fg:used?'#888':'#fff',fs:16})})}
  else if(overlay==='abandon'){txt('棄局確認',422,110,34,'#fff');
   txt(players===1&&T&&T.mode===modeIdx?'棄局將以敗戰結算，不能免費重打':'棄局離開本場（投幣不退還）',422,160,19,'#ffe600');
   btn(242,210,160,50,'確定棄局',()=>{overlay=null;gameGen++;if(players===1&&T&&T.mode===modeIdx){if(G.score[0]>=G.score[1])G.score[1]=G.score[0]+1;gameOver()}else{G=null;screen='credit'}},{bg:'#c80000',fs:19});
@@ -328,6 +328,7 @@ function drawGame(){if(G.phase==='field'&&G.field){drawFielding();return}drawFie
  else drawPixelPlayer(bx+walkOff,238,1.6,bt,G.swingT>0?'swing':'bat',-1);
  // catcher foreground cropped bottom center
  rect(398,366,48,24,pt.dark);rect(408,350,28,20,'#f2c49b');x.strokeStyle='#111';x.lineWidth=3;x.strokeRect(408,350,28,20);rect(404,342,36,10,pt.color);
+ drawTodayChips(96,196);
  // ball
  if(G.ball&&(G.phase==='pitch')){let bl=G.ball,t=bl.t,px=422+(bl.tx-422)*t+Math.sin(t*Math.PI)*bl.curve*.4,py=196+(bl.ty-196)*t*t,r=3+t*9;
   x.fillStyle='#fff';x.beginPath();x.arc(px,py,r,0,7);x.fill();x.strokeStyle='#c80000';x.lineWidth=2;x.stroke()}
@@ -338,18 +339,17 @@ function drawGame(){if(G.phase==='field'&&G.field){drawFielding();return}drawFie
  drawScoreBug();
  if(G.photo){drawPitcherFace(288,18,150,138,pt,selPitcher[batSide()===0?1:0]+1);
   drawBatterCard(478,22,bt,b,G.order[batSide()]);}
- drawTodayChips(96,196);
  drawRunnerWindow();
  // controls
  if(!overlay&&G.phase==='wait'&&humanPit())btn(8,344,96,38,'換投',()=>overlay='pitch',{bg:'#003a8c',fs:18});
- if(!overlay&&G.phase==='wait'&&humanBat())btn(8,344,96,38,'代打 PH',()=>overlay='pinch',{bg:'#8c0000',fs:17});
+ if(!overlay&&G.phase==='wait'&&humanBat())btn(players===2?112:8,344,96,38,'代打 PH',()=>overlay='pinch',{bg:'#8c0000',fs:17});
  if(!overlay&&G.phase==='wait'&&humanPit()){PTYPES.forEach((t,i)=>btn(262+i*82,344,76,36,t[0],()=>pitchType=i,{bg:i===pitchType?'#c80000':'rgba(0,0,60,.9)',fs:16}));
   txt('點九宮格投球（框外=壞球）',314,234,14,'#fff');
   rect(262,244,105,72,'rgba(0,0,40,.55)');x.strokeStyle='#fff';x.lineWidth=2;for(let i=0;i<4;i++){x.beginPath();x.moveTo(262+i*35,244);x.lineTo(262+i*35,316);x.stroke();x.beginPath();x.moveTo(262,244+i*24);x.lineTo(367,244+i*24);x.stroke()}
   x.strokeStyle='#ffe600';x.lineWidth=2;x.strokeRect(262+(370-330)/184*105,244+(226-186)/172*72,104/184*105,92/172*72);
   buttons.push({x:262,y:244,w:105,h:72,fn:(mx,my)=>throwPitch(330+(mx-262)/105*184,186+(my-244)/72*172)})}
  if(!overlay&&humanBat()&&(G.phase==='wait'||G.phase==='pitch'))btn(730,330,104,48,'揮棒!',()=>doSwing(false),{bg:'#c80000',fs:21});
- if(G.result&&G.resultT>0){txt(G.result,422,168,52,G.result.includes('HOME')?'#ffe600':'#fff');if(G.resultSub)txt(G.resultSub,422,206,24,'#4dd2ff')}
+ if(G.result&&G.resultT>0){txt(G.result,422,168,52,G.result.includes('HOME')?'#ffe600':'#fff');if(G.resultSub){x.font='900 24px "Courier New",monospace';let sw=x.measureText(G.resultSub).width;rect(422-sw/2-10,190,sw+20,32,'rgba(0,0,0,.55)');txt(G.resultSub,422,206,24,'#4dd2ff')}}
  if(!overlay)btn(776,8,62,30,'選單',()=>overlay='abandon',{fs:15});drawOverlay()}
 function drawResult(){menuBg();txt('GAME SET',422,70,44,'#ffe600');
  drawFlag(TEAMS[selTeam],122,110,220,110);drawFlag(TEAMS[oppTeam],502,110,220,110);
