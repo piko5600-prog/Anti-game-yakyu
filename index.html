@@ -8,6 +8,10 @@ canvas{width:100vw;height:100vh;display:block;touch-action:none}
 </style></head><body><div id="wrap"><canvas id="cv" width="844" height="390"></canvas></div>
 <div id="rotate"><div><b>請將手機轉成橫向</b><p>懷舊職棒街機是橫向滿版遊戲。<br>若沒有跟著轉，請關閉「直向鎖定」。</p><button id="stay">仍要直向遊玩</button></div></div>
 <script>
+const SPRITES={};let playersReady=false;
+(function(){let sc=document.createElement('script');sc.src='players.js';sc.onload=()=>{if(window.PLAYERS){for(let k in window.PLAYERS){let im=new Image();im.src=window.PLAYERS[k];SPRITES[k]=im}playersReady=true}};document.head.appendChild(sc)})();
+function sprite(teamId,pose){let im=SPRITES[teamId+'_'+pose];return im&&im.complete&&im.naturalWidth?im:null}
+function drawSprite(im,cx,footY,height){if(!im)return false;let w=im.naturalWidth/im.naturalHeight*height;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(cx,footY+3,w*.34,Math.max(3,height*.035),0,0,7);x.fill();x.drawImage(im,cx-w/2,footY-height,w,height);return true}
 const cv=document.getElementById('cv'),x=cv.getContext('2d');const W=844,H=390;
 const TEAMS=[
 {id:'seibu',name:'西武獅',short:'西武',color:'#1e6fd9',dark:'#0d3f86',lineup:[['辻發彥',72,55,82],['平野謙',70,48,86],['秋山幸二',88,96,88],['清原和博',84,98,55],['迪斯多蘭',86,97,60],['石毛宏典',76,70,72],['田邊德雄',74,66,70],['伊東勤',72,58,62],['安部理',68,52,78]],pitchers:[['郭泰源',152,88,86],['工藤公康',146,92,88],['渡邊久信',144,84,90]]},
@@ -93,7 +97,10 @@ function drawFieldBase(){
  x.fillStyle='#fff';x.beginPath();x.moveTo(408,362);x.lineTo(436,362);x.lineTo(436,370);x.lineTo(422,378);x.lineTo(408,370);x.closePath();x.fill();
  // mound
  x.fillStyle='#c98a4b';x.beginPath();x.ellipse(422,196,54,15,0,0,7);x.fill();x.fillStyle='#fff';x.fillRect(410,190,24,4)}
-function player(px,py,color,scale=1){x.save();x.translate(px,py);x.scale(scale,scale);
+function player(px,py,color,scale=1,teamId,pose='field'){
+ let im=teamId?sprite(teamId,pose):null;
+ if(im){drawSprite(im,px,py+32*scale,86*scale);return}
+ x.save();x.translate(px,py);x.scale(scale,scale);
  x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(0,30,17,5,0,0,7);x.fill();
  x.fillStyle='#f4f4f4';x.fillRect(-10,6,8,22);x.fillRect(3,6,8,22);x.fillStyle='#222';x.fillRect(-11,27,10,4);x.fillRect(2,27,10,4);
  x.fillStyle=color;x.fillRect(-13,-15,26,23);x.fillStyle='#fff';x.fillRect(-2,-15,4,23);
@@ -101,7 +108,10 @@ function player(px,py,color,scale=1){x.save();x.translate(px,py);x.scale(scale,s
  x.fillStyle='#f2c09a';x.beginPath();x.arc(0,-25,11,0,7);x.fill();
  x.fillStyle=color;x.beginPath();x.arc(0,-28,12,Math.PI,0);x.fill();x.fillRect(-13,-29,26,5);x.restore()}
 // full-body batter at home plate, right side, bat pointing to pitcher (original composition)
-function drawBatter(px,py,color,num){
+function drawBatter(px,py,color,num,teamId){
+ let swinging0=G&&Date.now()-G.swingT<380;
+ let im=teamId?sprite(teamId,swinging0?'swing':'bat'):null;
+ if(im){drawSprite(im,px,py,168);return}
  let swinging=G&&Date.now()-G.swingT<380,k=swinging?(Date.now()-G.swingT)/380:0;
  x.save();x.translate(px,py);
  x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(0,4,34,7,0,0,7);x.fill();
@@ -132,6 +142,14 @@ function drawPitcherPortrait(pit,pitTeam){
  x.fillStyle='#e8eef4';x.fillRect(fx-4,fy-4,fw+8,fh+8);x.strokeStyle='#5a6a7a';x.lineWidth=2;x.strokeRect(fx-4,fy-4,fw+8,fh+8);
  for(let i=0;i<9;i++){x.fillStyle=i%2?'#2a7fd4':'#57b0ec';x.fillRect(fx,fy+i*13,fw,13)}
  let cx=fx+fw/2;
+ let pim=sprite(pitTeam.id,'pitch');
+ if(pim){x.save();x.beginPath();x.rect(fx,fy,fw,fh-24);x.clip();
+  // upper-body crop of realistic pitcher
+  x.drawImage(pim,pim.naturalWidth*.18,0,pim.naturalWidth*.64,pim.naturalHeight*.52,fx+18,fy-6,fw-36,fh-18);
+  x.restore();
+  x.fillStyle='rgba(5,25,48,.85)';x.fillRect(fx+fw-30,fy+6,24,26);x.fillStyle='#fff';x.font='900 19px system-ui';x.textAlign='center';x.fillText(String((G.pitcher[G.top?0:1]||0)+1),fx+fw-18,fy+25);
+  x.fillStyle='rgba(5,25,48,.9)';x.fillRect(fx,fy+fh-24,fw,24);x.fillStyle='#fff';x.font='900 16px system-ui';
+  x.fillText(`投手 ${pit[0]}　${pit[1]}km`,cx,fy+fh-7);return}
  // shoulders / jersey
  x.fillStyle='#fff';x.beginPath();x.moveTo(cx-58,fy+fh);x.lineTo(cx-40,fy+104);x.lineTo(cx+40,fy+104);x.lineTo(cx+58,fy+fh);x.closePath();x.fill();
  x.fillStyle=pitTeam.color;x.fillRect(cx-58,fy+fh-16,116,16);x.fillRect(cx-4,fy+104,8,fh-104);
@@ -154,15 +172,15 @@ function drawPitcherPortrait(pit,pitTeam){
  x.fillStyle='rgba(5,25,48,.9)';x.fillRect(fx,fy+fh-24,fw,24);x.fillStyle='#fff';x.font='900 16px system-ui';
  x.fillText(`投手 ${pit[0]}　${pit[1]}km`,cx,fy+fh-7)}
 function drawGame(){drawFieldBase();let batTeam=TEAMS[battingTeam()],pitTeam=TEAMS[G.top?selTeam:oppTeam];
- player(422,182,pitTeam.color,.82);player(196,196,pitTeam.color,.68);player(648,196,pitTeam.color,.68);
- player(292,232,pitTeam.color,.74);player(560,232,pitTeam.color,.74);
+ player(422,182,pitTeam.color,.95,pitTeam.id,'pitch');player(196,196,pitTeam.color,.72,pitTeam.id,'field');player(648,196,pitTeam.color,.72,pitTeam.id,'field');
+ player(292,232,pitTeam.color,.8,pitTeam.id,'field');player(560,232,pitTeam.color,.8,pitTeam.id,'field');
  // strike zone
  x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;x.strokeRect(378,248,88,100);
  x.strokeStyle='rgba(255,255,255,.32)';x.lineWidth=2;x.beginPath();x.moveTo(407,248);x.lineTo(407,348);x.moveTo(437,248);x.lineTo(437,348);x.moveTo(378,281);x.lineTo(466,281);x.moveTo(378,315);x.lineTo(466,315);x.stroke();
  if(G.ball&&G.phase==='pitch'){let b=G.ball,k=Math.min(1,b.t/b.dur);x.fillStyle='#fff';x.beginPath();x.arc(b.x,b.y,4+k*8,0,7);x.fill();x.strokeStyle='#d92323';x.lineWidth=2;x.stroke()}
  if(isPlayerBatting()){x.strokeStyle='#ffd84d';x.lineWidth=4;x.beginPath();x.arc(cursor.x,cursor.y,20,0,7);x.stroke();x.beginPath();x.moveTo(cursor.x-28,cursor.y);x.lineTo(cursor.x+28,cursor.y);x.moveTo(cursor.x,cursor.y-28);x.lineTo(cursor.x,cursor.y+28);x.stroke()}
  if(G.phase==='field'){x.fillStyle='#fff';x.beginPath();x.arc(422+Math.sin(G.field.t*4)*180,300-G.field.t*120,7,0,7);x.fill()}
- drawBatter(548,372,batTeam.color,(G.order[G.top?0:1]%9)+1);
+ drawBatter(548,376,batTeam.color,(G.order[G.top?0:1]%9)+1,batTeam.id);
  drawHUD(batTeam,pitTeam);
  // big judgment call
  if(G.result&&Date.now()-G.resultT<1300){x.textAlign='center';x.font='900 62px system-ui';x.lineWidth=11;x.strokeStyle='#7d0d0d';x.strokeText(G.result,422,232);x.fillStyle='#ffd84d';x.fillText(G.result,422,232)}
@@ -196,9 +214,11 @@ function drawHUD(batTeam,pitTeam){
  x.fillStyle='rgba(5,25,48,.88)';rr(522,10,312,92,10);x.fill();x.strokeStyle='rgba(255,255,255,.55)';x.stroke();
  // chibi batter icon
  x.fillStyle=batTeam.color;x.fillRect(534,20,52,52);x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(534,20,52,52);
- x.fillStyle='#f2c09a';x.beginPath();x.arc(560,44,14,0,7);x.fill();
+ let bim=sprite(batTeam.id,'bat');
+ if(bim){x.save();x.beginPath();x.rect(534,20,52,52);x.clip();x.drawImage(bim,bim.naturalWidth*.08,0,bim.naturalWidth*.55,bim.naturalHeight*.34,530,14,60,62);x.restore()}
+ if(!bim){x.fillStyle='#f2c09a';x.beginPath();x.arc(560,44,14,0,7);x.fill();
  x.fillStyle=batTeam.dark;x.beginPath();x.arc(560,38,15,Math.PI,0);x.fill();x.fillRect(543,36,34,6);
- x.strokeStyle='#d9a45b';x.lineWidth=5;x.beginPath();x.moveTo(570,58);x.lineTo(584,34);x.stroke();
+ x.strokeStyle='#d9a45b';x.lineWidth=5;x.beginPath();x.moveTo(570,58);x.lineTo(584,34);x.stroke()}
  x.fillStyle='#fff';x.textAlign='left';x.font='900 27px system-ui';x.fillText(`${order}. ${bat[0]}`,596,46);
  x.font='900 24px system-ui';x.fillStyle='#7fe0ff';x.fillText('率',596,84);x.fillStyle='#fff';x.fillText(st.avg,626,84);
  x.fillStyle='#ffd84d';x.fillText('本',716,84);x.fillStyle='#fff';x.fillText(String(st.hr),748,84);
