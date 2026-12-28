@@ -16,7 +16,10 @@ function drawFlag(t,fx,fy,fw,fh){let im=flagImg(t.id);if(im){let sc=Math.min(fw/
 function faceImg(name){let im=FACES[name];return im&&im.complete&&im.naturalWidth?im:null}
 (function(){let sc=document.createElement('script');sc.src='players.js';sc.onload=()=>{if(window.PLAYERS){for(let k in window.PLAYERS){let im=new Image();im.src=window.PLAYERS[k];SPRITES[k]=im}playersReady=true}};document.head.appendChild(sc)})();
 function sprite(teamId,pose){let im=SPRITES[teamId+'_'+pose];return im&&im.complete&&im.naturalWidth?im:null}
-function drawSprite(im,cx,footY,height){if(!im)return false;let w=im.naturalWidth/im.naturalHeight*height;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(cx,footY+3,w*.34,Math.max(3,height*.035),0,0,7);x.fill();x.drawImage(im,cx-w/2,footY-height,w,height);return true}
+const _pixCache=new WeakMap();
+function pixCanvas(im,sx,sy,sw,sh,ph){let key=[sx,sy,sw,sh,ph].map(v=>Math.round(v)).join(',');let m=_pixCache.get(im);if(!m){m={};_pixCache.set(im,m)}if(m[key])return m[key];let pw=Math.max(8,Math.round(ph*sw/sh));let c=document.createElement('canvas');c.width=pw;c.height=ph;let g=c.getContext('2d');g.filter='contrast(1.18) saturate(1.3)';g.drawImage(im,sx,sy,sw,sh,0,0,pw,ph);m[key]=c;return c}
+function drawPix(im,sx,sy,sw,sh,dx,dy,dw,dh,ph){let c=pixCanvas(im,sx,sy,sw,sh,ph||56);x.save();x.imageSmoothingEnabled=false;x.drawImage(c,dx,dy,dw,dh);x.restore()}
+function drawSprite(im,cx,footY,height){if(!im)return false;let w=im.naturalWidth/im.naturalHeight*height;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(cx,footY+3,w*.34,Math.max(3,height*.035),0,0,7);x.fill();drawPix(im,0,0,im.naturalWidth,im.naturalHeight,cx-w/2,footY-height,w,height,Math.max(28,Math.round(height/3)));return true}
 const cv=document.getElementById('cv'),x=cv.getContext('2d');const W=844,H=390;
 const STADIUMS=['巨蛋球場','甲子園風球場','海濱球場'];
 const TEAMS=[
@@ -196,7 +199,7 @@ function drawPitcherPortrait(pit,pitTeam){
  let pim=faceImg(pit[0])||sprite(pitTeam.id,'pitch');let isFace=!!faceImg(pit[0]);
  if(pim){x.save();x.beginPath();x.rect(fx,fy,fw,fh);x.clip();
   // upper-body crop of realistic pitcher
-  if(isFace)x.drawImage(pim,fx,fy,fw,fh);else x.drawImage(pim,pim.naturalWidth*.24,0,pim.naturalWidth*.52,pim.naturalHeight*.34,fx+6,fy-2,fw-12,fh+4);
+  if(isFace)drawPix(pim,0,0,pim.naturalWidth,pim.naturalHeight,fx,fy,fw,fh,70);else drawPix(pim,pim.naturalWidth*.24,0,pim.naturalWidth*.52,pim.naturalHeight*.34,fx+6,fy-2,fw-12,fh+4,70);
   x.restore();
   x.fillStyle='rgba(5,25,48,.85)';x.fillRect(fx+fw-30,fy+6,24,26);x.fillStyle='#fff';x.font='900 19px system-ui';x.textAlign='center';x.fillText(String((G.pitcher[G.top?0:1]||0)+1),fx+fw-18,fy+25);
   x.fillStyle='rgba(5,25,48,.85)';x.fillRect(fx+4,fy+fh-26,118,22);x.fillStyle='#fff';x.font='900 14px system-ui';x.textAlign='left';x.fillText(pit[0],fx+10,fy+fh-10);return}
@@ -279,7 +282,7 @@ function drawHUD(batTeam,pitTeam){
  x.fillStyle='#ffd84d';x.font='900 16px system-ui';x.textAlign='left';x.fillText('★',bx+6,by+22);
  let bim=faceImg(bat[0])||sprite(batTeam.id,'bat');let bFace=!!faceImg(bat[0]);
  if(bim){x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();
-  if(bFace)x.drawImage(bim,bx,by,bw,bh);else x.drawImage(bim,bim.naturalWidth*.05,0,bim.naturalWidth*.62,bim.naturalHeight*.40,bx+22,by-2,86,92);x.restore()}
+  if(bFace)drawPix(bim,0,0,bim.naturalWidth,bim.naturalHeight,bx,by,bw,bh,48);else drawPix(bim,bim.naturalWidth*.05,0,bim.naturalWidth*.62,bim.naturalHeight*.40,bx+22,by-2,86,92,48);x.restore()}
  else{x.fillStyle='#f2c09a';x.beginPath();x.arc(bx+61,by+42,20,0,7);x.fill();
   x.fillStyle=batTeam.color;x.beginPath();x.arc(bx+61,by+34,21,Math.PI,0);x.fill();x.fillRect(bx+38,by+32,46,7)}
  // ---- order + name, big white with shadow (photo: 3. 愛甲) ----
