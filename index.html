@@ -143,13 +143,12 @@ function drawPitcherPortrait(pit,pitTeam){
  for(let i=0;i<9;i++){x.fillStyle=i%2?'#2a7fd4':'#57b0ec';x.fillRect(fx,fy+i*13,fw,13)}
  let cx=fx+fw/2;
  let pim=sprite(pitTeam.id,'pitch');
- if(pim){x.save();x.beginPath();x.rect(fx,fy,fw,fh-24);x.clip();
+ if(pim){x.save();x.beginPath();x.rect(fx,fy,fw,fh);x.clip();
   // upper-body crop of realistic pitcher
-  x.drawImage(pim,pim.naturalWidth*.18,0,pim.naturalWidth*.64,pim.naturalHeight*.52,fx+18,fy-6,fw-36,fh-18);
+  x.drawImage(pim,pim.naturalWidth*.24,0,pim.naturalWidth*.52,pim.naturalHeight*.34,fx+6,fy-2,fw-12,fh+4);
   x.restore();
   x.fillStyle='rgba(5,25,48,.85)';x.fillRect(fx+fw-30,fy+6,24,26);x.fillStyle='#fff';x.font='900 19px system-ui';x.textAlign='center';x.fillText(String((G.pitcher[G.top?0:1]||0)+1),fx+fw-18,fy+25);
-  x.fillStyle='rgba(5,25,48,.9)';x.fillRect(fx,fy+fh-24,fw,24);x.fillStyle='#fff';x.font='900 16px system-ui';
-  x.fillText(`投手 ${pit[0]}　${pit[1]}km`,cx,fy+fh-7);return}
+  x.fillStyle='rgba(5,25,48,.85)';x.fillRect(fx+4,fy+fh-26,118,22);x.fillStyle='#fff';x.font='900 14px system-ui';x.textAlign='left';x.fillText(pit[0],fx+10,fy+fh-10);return}
  // shoulders / jersey
  x.fillStyle='#fff';x.beginPath();x.moveTo(cx-58,fy+fh);x.lineTo(cx-40,fy+104);x.lineTo(cx+40,fy+104);x.lineTo(cx+58,fy+fh);x.closePath();x.fill();
  x.fillStyle=pitTeam.color;x.fillRect(cx-58,fy+fh-16,116,16);x.fillRect(cx-4,fy+104,8,fh-104);
@@ -172,10 +171,10 @@ function drawPitcherPortrait(pit,pitTeam){
  x.fillStyle='rgba(5,25,48,.9)';x.fillRect(fx,fy+fh-24,fw,24);x.fillStyle='#fff';x.font='900 16px system-ui';
  x.fillText(`投手 ${pit[0]}　${pit[1]}km`,cx,fy+fh-7)}
 function drawGame(){drawFieldBase();let batTeam=TEAMS[battingTeam()],pitTeam=TEAMS[G.top?selTeam:oppTeam];
- player(422,182,pitTeam.color,.95,pitTeam.id,'pitch');player(196,196,pitTeam.color,.72,pitTeam.id,'field');player(648,196,pitTeam.color,.72,pitTeam.id,'field');
- player(292,232,pitTeam.color,.8,pitTeam.id,'field');player(560,232,pitTeam.color,.8,pitTeam.id,'field');
+ player(422,182,pitTeam.color,.95,pitTeam.id,'pitch');player(208,168,pitTeam.color,.58,pitTeam.id,'field');player(640,168,pitTeam.color,.58,pitTeam.id,'field');
+ player(300,222,pitTeam.color,.66,pitTeam.id,'field');player(552,222,pitTeam.color,.66,pitTeam.id,'field');
  // strike zone
- x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;x.strokeRect(378,248,88,100);
+ x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.strokeRect(378,248,88,100);
  x.strokeStyle='rgba(255,255,255,.32)';x.lineWidth=2;x.beginPath();x.moveTo(407,248);x.lineTo(407,348);x.moveTo(437,248);x.lineTo(437,348);x.moveTo(378,281);x.lineTo(466,281);x.moveTo(378,315);x.lineTo(466,315);x.stroke();
  if(G.ball&&G.phase==='pitch'){let b=G.ball,k=Math.min(1,b.t/b.dur);x.fillStyle='#fff';x.beginPath();x.arc(b.x,b.y,4+k*8,0,7);x.fill();x.strokeStyle='#d92323';x.lineWidth=2;x.stroke()}
  if(isPlayerBatting()){x.strokeStyle='#ffd84d';x.lineWidth=4;x.beginPath();x.arc(cursor.x,cursor.y,20,0,7);x.stroke();x.beginPath();x.moveTo(cursor.x-28,cursor.y);x.lineTo(cursor.x+28,cursor.y);x.moveTo(cursor.x,cursor.y-28);x.lineTo(cursor.x,cursor.y+28);x.stroke()}
@@ -185,10 +184,10 @@ function drawGame(){drawFieldBase();let batTeam=TEAMS[battingTeam()],pitTeam=TEA
  // big judgment call
  if(G.result&&Date.now()-G.resultT<1300){x.textAlign='center';x.font='900 62px system-ui';x.lineWidth=11;x.strokeStyle='#7d0d0d';x.strokeText(G.result,422,232);x.fillStyle='#ffd84d';x.fillText(G.result,422,232)}
  // controls (kept clear of bottom data boxes)
- if(isPlayerBatting()){btn('bunt',714,190,58,36,'短打','rgba(18,58,109,.92)','#fff',16);btn('steal',776,190,58,36,'盜壘','rgba(18,58,109,.92)','#fff',16);btn('swing',714,234,120,74,'揮棒','#e63946','#fff',30)}
+ if(isPlayerBatting()){btn('bunt',712,246,58,34,'短打','rgba(18,58,109,.92)','#fff',16);btn('steal',774,246,58,34,'盜壘','rgba(18,58,109,.92)','#fff',16);btn('swing',712,286,120,66,'揮棒','#e63946','#fff',30)}
  else{['速球','曲球','滑球','指叉'].forEach((t,i)=>btn('pitch'+t,252+i*86,326,80,46,t,G.pitchType===t?'#e63946':'rgba(18,58,109,.94)','#fff',18));
   x.fillStyle='rgba(0,0,0,.6)';rr(282,292,280,28,14);x.fill();x.fillStyle='#fff';x.font='800 14px system-ui';x.textAlign='center';x.fillText('選球種後，點好球帶投球',422,306)}
- btn('quit',10,284,70,30,'回選單','rgba(18,58,109,.88)','#fff',14);btn('mute',86,284,70,30,muted?'靜音':'音效','rgba(18,58,109,.88)','#fff',14)}
+ btn('quit',10,312,70,30,'回選單','rgba(18,58,109,.88)','#fff',14);btn('mute',86,312,70,30,muted?'靜音':'音效','rgba(18,58,109,.88)','#fff',14)}
 function lampRow(label,n,total,color,lx,ly){x.fillStyle='#fff';x.font='900 15px system-ui';x.textAlign='left';x.fillText(label,lx,ly+5);
  for(let i=0;i<total;i++){x.fillStyle=i<n?color:'rgba(255,255,255,.22)';x.beginPath();x.arc(lx+24+i*19,ly,7,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=1;x.stroke()}}
 function abilityBar(label,val,bx,by,color,disp){x.fillStyle='#cfe4ff';x.font='800 12px system-ui';x.textAlign='left';x.fillText(label,bx,by+4);
@@ -196,51 +195,59 @@ function abilityBar(label,val,bx,by,color,disp){x.fillStyle='#cfe4ff';x.font='80
  x.fillStyle='#fff';x.font='900 12px system-ui';x.fillText(String(disp===undefined?val:disp),bx+124,by+4)}
 function drawHUD(batTeam,pitTeam){
  let bat=curBatter(),pit=curPitcher(),st=batterStats(bat),order=(G.order[G.top?0:1]%9)+1;
- // ---- scoreboard, top-left: inning / score / S-B-O lamps / bases ----
- x.fillStyle='rgba(5,25,48,.88)';rr(10,10,304,106,10);x.fill();x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.stroke();
- x.textAlign='left';x.fillStyle='#ffd84d';x.font='900 17px system-ui';x.fillText(`${G.inning}局${G.top?'上':'下'}`,22,33);
- x.fillStyle=TEAMS[oppTeam].color;x.fillRect(84,16,26,26);x.fillStyle=TEAMS[selTeam].color;x.fillRect(196,16,26,26);
- x.fillStyle='#fff';x.font='900 15px system-ui';x.textAlign='center';x.fillText(TEAMS[oppTeam].short[0],97,35);x.fillText(TEAMS[selTeam].short[0],209,35);
- x.font='900 30px system-ui';x.fillText(`${G.score[0]} - ${G.score[1]}`,153,40);
- x.font='800 13px system-ui';x.textAlign='left';x.fillStyle='#cfe4ff';x.fillText(`安打 ${G.hits[0]}-${G.hits[1]}`,234,33);
- lampRow('S',G.strikes,2,'#ffd84d',22,62);lampRow('B',G.balls,3,'#39d353',112,62);lampRow('O',G.outs,2,'#ff4040',22,90);
- x.fillStyle='#cfe4ff';x.font='800 13px system-ui';x.fillText(isPlayerBatting()?'你的打擊':'你的投球',112,95);
- // bases diamond
- x.save();x.translate(272,74);[[0,-17,1],[17,0,0],[0,17,2]].forEach(q=>{x.save();x.translate(q[0],q[1]);x.rotate(Math.PI/4);
-  x.fillStyle=G.bases[q[2]]?'#ffd84d':'rgba(255,255,255,.3)';x.fillRect(-8,-8,16,16);x.restore()});x.restore();
+ // ---- scoreboard top-left, photo style: inning label, logos, big score ----
+ x.fillStyle='rgba(30,60,140,.72)';rr(12,14,252,62,8);x.fill();
+ x.fillStyle='#fff';x.textAlign='left';x.font='900 15px system-ui';
+ x.fillText(`${G.inning}回 ${G.top?'オモテ':'ウラ'}`,58,34);
+ // team logo squares
+ [[TEAMS[oppTeam],22],[TEAMS[selTeam],196]].forEach(([t,lx])=>{x.fillStyle='#fff';x.fillRect(lx,36,34,34);x.fillStyle=t.color;x.fillRect(lx+3,39,28,28);
+  x.fillStyle='#fff';x.font='900 17px system-ui';x.textAlign='center';x.fillText(t.short[0],lx+17,60)});
+ x.fillStyle='#fff';x.font='900 40px system-ui';x.textAlign='center';
+ x.fillText(`${G.score[0]} - ${G.score[1]}`,126,68);
+ x.font='800 12px system-ui';x.textAlign='left';x.fillText(`安打${G.hits[0]}-${G.hits[1]}`,206,34);
+ // ---- S/B/O box below scoreboard, photo style ----
+ x.fillStyle='rgba(10,20,40,.78)';x.fillRect(40,84,96,68);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;x.strokeRect(40,84,96,68);
+ [['S',G.strikes,2,'#ffd84d',104],['B',G.balls,3,'#39d353',126],['O',G.outs,2,'#ff4040',148]].forEach(([lb,n,tot,col,ly])=>{
+  x.fillStyle='#fff';x.font='900 16px system-ui';x.textAlign='left';x.fillText(lb,48,ly);
+  for(let i=0;i<tot;i++){x.fillStyle=i<n?col:'rgba(255,255,255,.18)';x.beginPath();x.arc(76+i*20,ly-6,7,0,7);x.fill()}});
+ // bases diamond right of SBO box
+ x.save();x.translate(176,118);[[0,-16,1],[16,0,0],[0,16,2]].forEach(q=>{x.save();x.translate(q[0],q[1]);x.rotate(Math.PI/4);
+  x.fillStyle=G.bases[q[2]]?'#ffd84d':'rgba(255,255,255,.35)';x.fillRect(-7,-7,14,14);x.strokeStyle='rgba(0,0,0,.4)';x.strokeRect(-7,-7,14,14);x.restore()});x.restore();
+ x.fillStyle='rgba(0,0,0,.45)';rr(150,140,104,24,12);x.fill();x.fillStyle='#fff';x.font='800 13px system-ui';x.textAlign='center';
+ x.fillText(isPlayerBatting()?'你的打擊':'你的投球',202,156);
  // ---- pitcher portrait, center ----
  drawPitcherPortrait(pit,pitTeam);
- // ---- batter card, top-right: order / name / avg / HR ----
- x.fillStyle='rgba(5,25,48,.88)';rr(522,10,312,92,10);x.fill();x.strokeStyle='rgba(255,255,255,.55)';x.stroke();
- // chibi batter icon
- x.fillStyle=batTeam.color;x.fillRect(534,20,52,52);x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(534,20,52,52);
+ // ---- batter small card right of portrait, photo style red/white/blue ----
+ let bx=520,by=12,bw=122,bh=84;
+ x.fillStyle='#fff';x.fillRect(bx-3,by-3,bw+6,bh+6);
+ x.fillStyle='#d92323';x.fillRect(bx,by,bw,30);x.fillStyle='#fff';x.fillRect(bx,by+30,bw,26);x.fillStyle='#1c4fa0';x.fillRect(bx,by+56,bw,28);
+ x.fillStyle='#ffd84d';x.font='900 16px system-ui';x.textAlign='left';x.fillText('★',bx+6,by+22);
  let bim=sprite(batTeam.id,'bat');
- if(bim){x.save();x.beginPath();x.rect(534,20,52,52);x.clip();x.drawImage(bim,bim.naturalWidth*.08,0,bim.naturalWidth*.55,bim.naturalHeight*.34,530,14,60,62);x.restore()}
- if(!bim){x.fillStyle='#f2c09a';x.beginPath();x.arc(560,44,14,0,7);x.fill();
- x.fillStyle=batTeam.dark;x.beginPath();x.arc(560,38,15,Math.PI,0);x.fill();x.fillRect(543,36,34,6);
- x.strokeStyle='#d9a45b';x.lineWidth=5;x.beginPath();x.moveTo(570,58);x.lineTo(584,34);x.stroke()}
- x.fillStyle='#fff';x.textAlign='left';x.font='900 27px system-ui';x.fillText(`${order}. ${bat[0]}`,596,46);
- x.font='900 24px system-ui';x.fillStyle='#7fe0ff';x.fillText('率',596,84);x.fillStyle='#fff';x.fillText(st.avg,626,84);
- x.fillStyle='#ffd84d';x.fillText('本',716,84);x.fillStyle='#fff';x.fillText(String(st.hr),748,84);
- // ---- today results tags under batter card ----
- let today=G.today[G.top?0:1][order-1];
- x.fillStyle='#c0392b';rr(522,110,86,32,6);x.fill();x.strokeStyle='#ffd84d';x.lineWidth=2;x.stroke();
- x.fillStyle='#fff';x.font='900 16px system-ui';x.textAlign='center';x.fillText('今日成績',565,131);
- if(!today.length){x.fillStyle='rgba(5,25,48,.75)';rr(614,110,86,32,6);x.fill();x.fillStyle='#cfe4ff';x.font='800 14px system-ui';x.fillText('初打席',657,131)}
- today.slice(-3).forEach((t,i)=>{let tx=614+i*74,hit=(t==='安打'||t==='本壘打');
-  x.fillStyle=hit?'#1e7a34':'#14507a';rr(tx,110,68,32,6);x.fill();x.strokeStyle=hit?'#ffd84d':'#7fe0ff';x.lineWidth=2;x.stroke();
-  x.fillStyle='#fff';x.font='900 16px system-ui';x.fillText(t,tx+34,131)});
- // ---- data boxes, bottom-left (pitcher) / bottom-right (batter) ----
- x.fillStyle='rgba(5,25,48,.88)';rr(10,322,232,60,10);x.fill();x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=2;x.stroke();
- x.fillStyle='#fff';x.textAlign='left';x.font='900 16px system-ui';x.fillText(`投手 ${pit[0]}`,20,343);
- x.font='800 12px system-ui';x.fillStyle='#cfe4ff';x.fillText(`投球 ${G.pitches[G.top?0:1]} 球`,150,343);
- abilityBar('球速',Math.round((pit[1]-118)*2.4),20,360,'#7fe0ff',pit[1]);abilityBar('變化',pit[2],20,376,'#ffd84d');
- x.fillStyle='rgba(5,25,48,.88)';rr(602,322,232,60,10);x.fill();x.strokeStyle='rgba(255,255,255,.45)';x.stroke();
- x.fillStyle='#fff';x.font='900 16px system-ui';x.fillText(`打者 ${bat[0]}`,612,343);
- x.font='800 12px system-ui';x.fillStyle='#cfe4ff';x.fillText(`${order}棒・率${st.avg}`,736,343);
- abilityBar('打擊',bat[1],612,360,'#7fe0ff');abilityBar('長打',bat[2],612,376,'#ff8a5c');
- // message pill, bottom-center (pitch buttons take this slot when pitching)
- if(msg&&isPlayerBatting()){x.fillStyle='rgba(0,0,0,.66)';rr(262,328,320,34,17);x.fill();x.fillStyle='#fff';x.font='800 16px system-ui';x.textAlign='center';x.fillText(msg,422,345)}}
+ if(bim){x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();
+  x.drawImage(bim,bim.naturalWidth*.05,0,bim.naturalWidth*.62,bim.naturalHeight*.40,bx+22,by-2,86,92);x.restore()}
+ else{x.fillStyle='#f2c09a';x.beginPath();x.arc(bx+61,by+42,20,0,7);x.fill();
+  x.fillStyle=batTeam.color;x.beginPath();x.arc(bx+61,by+34,21,Math.PI,0);x.fill();x.fillRect(bx+38,by+32,46,7)}
+ // ---- order + name, big white with shadow (photo: 3. 愛甲) ----
+ x.textAlign='left';x.font='900 30px system-ui';
+ x.fillStyle='rgba(0,0,0,.55)';x.fillText(`${order}. ${bat[0]}`,bx+3,by+bh+25);
+ x.fillStyle='#fff';x.fillText(`${order}. ${bat[0]}`,bx,by+bh+22);
+ // ---- avg / HR box (photo: 率.243 本.21) ----
+ let sy=by+bh+34;
+ x.fillStyle='rgba(8,30,24,.88)';x.fillRect(bx,sy,268,42);x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(bx,sy,268,42);
+ x.font='900 30px system-ui';x.fillStyle='#3fd68f';x.fillText('率',bx+10,sy+33);
+ x.fillStyle='#fff';x.fillText(st.avg,bx+48,sy+33);
+ x.fillStyle='#ffd84d';x.fillText('本',bx+158,sy+33);
+ x.fillStyle='#fff';x.fillText(String(st.hr),bx+198,sy+33);
+ // ---- today results tags row, photo position left-center ----
+ let today=G.today[G.top?0:1][order-1],ty=180;
+ x.fillStyle='#c0392b';rr(92,ty,122,36,5);x.fill();x.strokeStyle='#ffd84d';x.lineWidth=2;x.stroke();
+ x.fillStyle='#fff';x.font='900 19px system-ui';x.textAlign='center';x.fillText('今日の成績',153,ty+25);
+ let tags=today.length?today.slice(-3):['初打席'];
+ tags.forEach((t,i)=>{let tx=226+i*108,hit=(t==='安打'||t==='本壘打');
+  x.fillStyle=hit?'#7a1f1f':'#0f5f6e';rr(tx,ty,96,36,5);x.fill();x.strokeStyle=hit?'#ffd84d':'#57d0c8';x.lineWidth=2;x.stroke();
+  x.fillStyle='#fff';x.font='900 20px system-ui';x.fillText(t,tx+48,ty+26)});
+ // message pill bottom-left, small
+ if(msg&&isPlayerBatting()){x.fillStyle='rgba(0,0,0,.62)';rr(12,352,300,30,15);x.fill();x.fillStyle='#fff';x.font='800 15px system-ui';x.textAlign='center';x.fillText(msg,162,372)}}
 function drawOver(){drawFieldBase();x.fillStyle='rgba(5,25,48,.86)';rr(172,62,500,250,20);x.fill();x.textAlign='center';x.fillStyle='#ffd84d';x.font='900 42px system-ui';x.fillText('比賽結束',422,118);x.fillStyle='#fff';x.font='900 34px system-ui';x.fillText(`${TEAMS[oppTeam].short} ${G.score[0]} - ${G.score[1]} ${TEAMS[selTeam].short}`,422,172);x.font='800 24px system-ui';x.fillText(G.score[1]>G.score[0]?'你贏了！':G.score[1]<G.score[0]?'對手獲勝':'平手',422,218);btn('again',322,246,200,50,'再來一場','#e63946','#fff',22)}
 function pos(e){let r=cv.getBoundingClientRect();let cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return{x:(cx-r.left)/r.width*W,y:(cy-r.top)/r.height*H}}
 cv.addEventListener('pointermove',e=>{let p=pos(e);cursor.x=p.x;cursor.y=p.y});
