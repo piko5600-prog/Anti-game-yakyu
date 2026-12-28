@@ -235,10 +235,11 @@ function drawGame(){drawFieldBase();let batTeam=TEAMS[battingTeam()],pitTeam=TEA
  else if(G.phase==='pitch'&&G.releaseT){let k=Math.min(1,(Date.now()-G.releaseT)/320);panim={dy:7*Math.sin(k*Math.PI),dx:-5*Math.sin(k*Math.PI),rot:.17*Math.sin(k*Math.PI)}}
  player(422,182,pitTeam.color,panim?1.18:.95,pitTeam.id,'pitch',panim);player(208,168,pitTeam.color,.58,pitTeam.id,'field');player(640,168,pitTeam.color,.58,pitTeam.id,'field');
  player(300,222,pitTeam.color,.66,pitTeam.id,'field');player(552,222,pitTeam.color,.66,pitTeam.id,'field');
- // strike zone
- x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;x.strokeRect(378,248,88,100);
- x.strokeStyle='rgba(255,255,255,.32)';x.lineWidth=2;x.beginPath();x.moveTo(407,248);x.lineTo(407,348);x.moveTo(437,248);x.lineTo(437,348);x.moveTo(378,281);x.lineTo(466,281);x.moveTo(378,315);x.lineTo(466,315);x.stroke();
- if(G.ball&&G.phase==='pitch'){let b=G.ball,k=Math.min(1,b.t/b.dur);x.fillStyle='#fff';x.beginPath();x.arc(b.x,b.y,4+k*8,0,7);x.fill();x.strokeStyle='#d92323';x.lineWidth=2;x.stroke()}
+ // ball first, strike-zone grid drawn on top so pitch path never hides the nine-grid
+ if(G.ball&&G.phase==='pitch'){let b=G.ball,k=Math.min(1,b.t/b.dur);x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.arc(b.x,b.y,3+k*6,0,7);x.fill();x.strokeStyle='rgba(217,35,35,.85)';x.lineWidth=2;x.stroke()}
+ x.save();x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=3;
+ x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;x.strokeRect(378,248,88,100);
+ x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;x.beginPath();x.moveTo(407,248);x.lineTo(407,348);x.moveTo(437,248);x.lineTo(437,348);x.moveTo(378,281);x.lineTo(466,281);x.moveTo(378,315);x.lineTo(466,315);x.stroke();x.restore();
  if(battingHuman()){x.strokeStyle='#ffd84d';x.lineWidth=4;x.beginPath();x.arc(cursor.x,cursor.y,20,0,7);x.stroke();x.beginPath();x.moveTo(cursor.x-28,cursor.y);x.lineTo(cursor.x+28,cursor.y);x.moveTo(cursor.x,cursor.y-28);x.lineTo(cursor.x,cursor.y+28);x.stroke()}
  if(G.phase==='field'){x.fillStyle='#fff';x.beginPath();x.arc(422+Math.sin(G.field.t*4)*180,300-G.field.t*120,7,0,7);x.fill()}
  let wk=walkK(),ease=1-Math.pow(1-wk,2);drawBatter(716+(548-716)*ease,376,batTeam.color,(G.order[G.top?0:1]%9)+1,batTeam.id,wk);
@@ -247,8 +248,8 @@ function drawGame(){drawFieldBase();let batTeam=TEAMS[battingTeam()],pitTeam=TEA
  if(G.result&&Date.now()-G.resultT<1300){x.textAlign='center';x.font='900 62px system-ui';x.lineWidth=11;x.strokeStyle='#7d0d0d';x.strokeText(G.result,422,232);x.fillStyle='#ffd84d';x.fillText(G.result,422,232)}
  // controls (kept clear of bottom data boxes)
  if(battingHuman()){btn('bunt',712,246,58,34,'短打','rgba(18,58,109,.92)','#fff',16);btn('steal',774,246,58,34,'盜壘','rgba(18,58,109,.92)','#fff',16);btn('swing',712,286,120,66,mode==='pvp'?batLabel()+'揮棒':'揮棒','#e63946','#fff',mode==='pvp'?24:30)}
- if(pitchingHuman()&&G.phase==='wait'&&!G.busy){['速球','曲球','滑球','指叉'].forEach((t,i)=>btn('pitch'+t,252+i*86,326,80,46,t,G.pitchType===t?'#e63946':'rgba(18,58,109,.94)','#fff',18));
-  x.fillStyle='rgba(0,0,0,.6)';rr(262,292,320,28,14);x.fill();x.fillStyle='#fff';x.font='800 14px system-ui';x.textAlign='center';x.fillText(mode==='pvp'?`${pitLabel()}選球種後，點好球帶投球`:'選球種後，點好球帶投球',422,306)}
+ if(pitchingHuman()&&G.phase==='wait'&&!G.busy){['速球','曲球','滑球','指叉'].forEach((t,i)=>btn('pitch'+t,252+i*86,350,80,36,t,G.pitchType===t?'#e63946':'rgba(18,58,109,.94)','#fff',18));
+  x.fillStyle='rgba(0,0,0,.6)';rr(262,214,320,28,14);x.fill();x.fillStyle='#fff';x.font='800 14px system-ui';x.textAlign='center';x.fillText(mode==='pvp'?`${pitLabel()}選球種後，點好球帶投球`:'選球種後，點好球帶投球',422,228)}
  if(G.phase==='wait'&&!G.busy&&battingHuman()&&G.bench[G.top?0:1].length)btn('pinch',10,276,86,30,'代打 '+G.bench[G.top?0:1][0][0],'rgba(230,57,70,.92)','#fff',13);
  if(G.phase==='wait'&&!G.busy&&pitchingHuman()){let np=nextPitcher();if(np>=0)btn('relief',104,276,110,30,'換投 '+TEAMS[G.top?selTeam:oppTeam].pitchers[np][0],'rgba(230,57,70,.92)','#fff',13)}
  btn('quit',10,312,70,30,'回選單','rgba(18,58,109,.88)','#fff',14);btn('mute',86,312,70,30,muted?'靜音':'音效','rgba(18,58,109,.88)','#fff',14)}
@@ -319,6 +320,7 @@ function drawOver(){drawFieldBase();x.fillStyle='rgba(5,25,48,.86)';rr(172,62,50
 function pos(e){let r=cv.getBoundingClientRect();let cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return{x:(cx-r.left)/r.width*W,y:(cy-r.top)/r.height*H}}
 cv.addEventListener('pointermove',e=>{let p=pos(e);cursor.x=p.x;cursor.y=p.y});
 cv.addEventListener('pointerdown',e=>{let p=pos(e);beep(440,.03,'square',.03);
+ if(screen==='game'&&G&&pitchingHuman()&&G.phase==='wait'&&p.x>=378&&p.x<=466&&p.y>=248&&p.y<=348){cursor.x=p.x;cursor.y=p.y;if(walkK()<1){msg='打者進場中…'}else throwPitch(p.x,p.y);return}
  for(let b of buttons){if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){handle(b.id);return}}cursor.x=p.x;cursor.y=p.y;
  if(screen==='game'&&G&&pitchingHuman()&&G.phase==='wait'&&p.x>340&&p.x<505&&p.y>215&&p.y<375){if(walkK()<1){msg='打者進場中…'}else throwPitch(p.x,p.y)}});
 function handle(id){if(id==='mute'){muted=!muted;localStorage.setItem('yakyu_mute',muted?'1':'0');return}
