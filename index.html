@@ -28,15 +28,26 @@ const TEAMS=[
 {id:'nipponham',name:'日本火腿鬥士',short:'火腿',color:'#c8102e',dark:'#6e0819',lineup:[['廣瀨哲朗',76,52,88],['田中幸雄',80,66,78],['片岡篤史',79,84,64],['冬希爾',82,92,56],['柏原純一',77,78,58],['白井一幸',75,64,74],['中島輝士',76,70,66],['島田誠',74,58,82],['高代延博',73,52,80]],bench:[['大宮龍男',72,66,56],['津末英明',73,62,70],['橋上秀樹',72,60,72]],pitchers:[['西崎幸廣',146,88,88],['柴田保光',144,85,88],['酒井光次郎',145,84,86],['島崎毅',147,84,82],['佐藤誠一',143,83,86]]},
 {id:'daiei',name:'福岡大榮鷹',short:'大榮',color:'#f2c200',dark:'#8a6d00',lineup:[['佐佐木誠',78,56,90],['岸川勝也',75,62,78],['山本和範',79,80,70],['門田博光',82,94,46],['藤本博史',76,72,62],['吉永幸一郎',77,76,64],['湯上谷竑志',75,64,76],['內之倉隆志',74,66,68],['井口忠仁',73,58,80]],bench:[['橫田久則',72,64,66],['增本宏',73,60,74],['香川伸行',74,70,54]],pitchers:[['村田兆治',148,86,84],['若田部健一',146,85,86],['斉藤貢',143,84,88],['池田親興',144,84,86],['吉田豐彥',142,85,88]]},
 {id:'lotte',name:'千葉羅德獵戶星',short:'羅德',color:'#333333',dark:'#111111',lineup:[['西村德文',78,50,92],['堀幸一',77,58,84],['初芝清',79,80,66],['橫田真之',76,78,60],['帕克',80,90,58],['阪本敏三',74,62,76],['定岡智秋',73,60,72],['高澤秀昭',75,66,78],['平井光親',72,54,82]],bench:[['園川一美',72,58,70],['成本年秀',73,62,68],['南渕時高',71,56,76]],pitchers:[['莊勝雄★',145,88,90],['小宮山悟',143,90,92],['伊良部秀輝',152,88,80],['河本育之',144,84,86],['青柳進',142,83,86]]}];
-const JERSEYS={seibu:{word:'Lions',main:'#1e6fd9',trim:'#0d3f86',cap:'#123f8f',pin:'#7db3e8'},giants:{word:'GIANTS',main:'#f47b20',trim:'#111111',cap:'#111111',pin:null},hiroshima:{word:'Carp',main:'#d92323',trim:'#7d0d0d',cap:'#c8102e',pin:'#e88a8a'},kintetsu:{word:'Buffaloes',main:'#7b2d8b',trim:'#c8102e',cap:'#4b1d63',pin:null},chunichi:{word:'Dragons',main:'#2456c8',trim:'#122f73',cap:'#123a8f',pin:null},yakult:{word:'Swallows',main:'#0a7a5c',trim:'#c8102e',cap:'#064a38',pin:null},taiyo:{word:'Whales',main:'#1a7ab8',trim:'#0d4a73',cap:'#1a5f86',pin:null},hanshin:{word:'Tigers',main:'#111111',trim:'#e8b400',cap:'#111111',pin:'#9a9a9a'},orix:{word:'BlueWave',main:'#123a8f',trim:'#37c8d9',cap:'#0a2154',pin:null},nipponham:{word:'Fighters',main:'#c8102e',trim:'#123a8f',cap:'#c8102e',pin:null},daiei:{word:'Hawks',main:'#111111',trim:'#f2c200',cap:'#111111',pin:null},lotte:{word:'ORIONS',main:'#111111',trim:'#555555',cap:'#111111',pin:'#9a9a9a'}};
+const JERSEYS={seibu:{word:'Lions',main:'#1e6fd9',trim:'#0d3f86',cap:'#123f8f',pin:'#7db3e8'},giants:{word:'GIANTS',main:'#f47b20',trim:'#111111',cap:'#111111',pin:null},hiroshima:{word:'Carp',main:'#d92323',trim:'#7d0d0d',cap:'#c8102e',pin:'#e88a8a'},kintetsu:{word:'Buffaloes',main:'#7b2d8b',trim:'#c8102e',cap:'#4b1d63',pin:null},chunichi:{word:'Dragons',main:'#2456c8',trim:'#122f73',cap:'#123a8f',pin:null},yakult:{word:'Swallows',main:'#0a7a5c',trim:'#c8102e',cap:'#064a38',pin:null},taiyo:{word:'Whales',main:'#1a7ab8',trim:'#0d4a73',cap:'#1a5f86',pin:null},hanshin:{word:'Tigers',main:'#111111',trim:'#e8b400',cap:'#111111',pin:'#9a9a9a'},orix:{word:'BlueWave',main:'#123a8f',trim:'#37c8d9',cap:'#0a2154',pin:null},nipponham:{word:'Fighters',main:'#c8102e',trim:'#123a8f',cap:'#c8102e',pin:null},daiei:{word:'Hawks',main:'#111111',trim:'#f2c200',cap:'#111111',pin:null},lotte:{word:'ORIONS',main:'#111111',trim:'#555555',cap:'#111111',pin:'#9a9a9a'},cl_all:{word:'CENTRAL',main:'#003a8c',trim:'#c8102e',cap:'#003a8c',pin:null},pl_all:{word:'PACIFIC',main:'#8c0000',trim:'#003a8c',cap:'#8c0000',pin:null}};
 TEAMS.push({id:'cl_all',name:'中央聯盟明星隊',short:'央聯明星',color:'#003a8c',dark:'#001a44',lineup:[['野村謙二郎',82,58,92],['川相昌弘',72,45,76],['原辰德',85,88,60],['落合博滿',90,95,58],['岡田彰布',82,82,62],['古田敦也',84,70,66],['池山隆寬',80,84,72],['立浪和義',84,72,78],['前田智德',86,80,78]],bench:[['新庄剛志',78,80,88],['廣澤克己',82,86,64],['呂明賜★',78,90,58]],pitchers:[['齋藤雅樹',145,90,92],['川口和久',144,88,90],['郭源治★',148,90,88],['佐佐木主浩',152,92,84],['桑田真澄',144,88,90]]});
 TEAMS.push({id:'pl_all',name:'太平洋聯盟明星隊',short:'洋聯明星',color:'#8c0000',dark:'#440000',lineup:[['大石大二郎',76,50,90],['平野謙',70,48,86],['秋山幸二',88,96,88],['清原和博',84,98,55],['迪斯多蘭',86,97,60],['布萊恩',82,95,58],['門田博光',82,94,46],['伊東勤',72,58,62],['松永浩美',80,74,80]],bench:[['藤井康雄',80,86,60],['石井浩郎',80,84,66],['田口壯',78,54,90]],pitchers:[['郭泰源★',152,88,86],['野茂英雄',150,94,82],['工藤公康',146,92,88],['伊良部秀輝',152,88,80],['星野伸之',143,90,90]]});
+function avgStr(b){let v=Math.round(210+(b[1]-68)*4);return '.'+String(Math.max(150,Math.min(360,v))).padStart(3,'0')}
+function hrNum(b){return Math.max(0,Math.round((b[2]-45)*0.55))}
+function handOf(name){let h=0;for(let i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;return h%3===0?'左':'右'}
+function shortOf(t){return t.id==='cl_all'?'央聯':t.id==='pl_all'?'洋聯':t.short}
+let msg='',msgT=0;function say(m){msg=m;msgT=2.2;beep(220,.15)}
 const CENTRAL=['giants','hiroshima','yakult','hanshin','taiyo','chunichi'];
 const PACIFIC=['seibu','kintetsu','orix','nipponham','daiei','lotte'];
 const MODES=[['ペナントレース 優勝決定戦','例行賽・優勝決定戰'],['日本シリーズ優勝決定戦','日本大賽・優勝決定戰'],['オールスターゲーム','明星賽'],['12球団対抗トーナメント','12球團淘汰賽']];
 let T=null;try{T=JSON.parse(localStorage.getItem('yakyu_tourney_v20')||'null')}catch(e){T=null}
+(function(){let ok=T&&typeof T==='object'&&[0,1,2,3].includes(T.mode)&&Number.isInteger(T.team)&&T.team>=0&&T.team<14&&['CENTRAL','PACIFIC'].includes(T.league)&&Number.isInteger(T.stage)&&T.stage>=0&&T.stage<=10;
+ if(ok&&T.mode!==1)ok=Array.isArray(T.opps)&&T.opps.length>0&&T.opps.every(i=>Number.isInteger(i)&&i>=0&&i<14);
+ if(ok&&T.mode===0)ok=T.standings&&typeof T.standings==='object'&&(T.league==='CENTRAL'?CENTRAL:PACIFIC).map(teamIdx).every(i=>T.standings[i]&&Number.isFinite(T.standings[i].w)&&Number.isFinite(T.standings[i].l));
+ if(ok&&T.mode===1)ok=Array.isArray(T.series)&&T.series.length===2&&T.series.every(Number.isFinite);
+ if(!ok){if(T)try{localStorage.removeItem('yakyu_tourney_v20')}catch(e){}T=null}
+ else{T.history=Array.isArray(T.history)?T.history.filter(v=>typeof v==='string'):[];T.finished=!!T.finished;T.champion=!!T.champion}})();
 function saveT(){try{if(T)localStorage.setItem('yakyu_tourney_v20',JSON.stringify(T));else localStorage.removeItem('yakyu_tourney_v20')}catch(e){}}
-function stageLabel(){if(!T)return '最終戦';
+function stageLabel(){if(!T||T.mode!==modeIdx||players!==1)return MODES[modeIdx][1];
  if(T.mode===0)return T.stage<5?'ペナントレース 第'+(T.stage+1)+'戦':'優勝決定戦';
  if(T.mode===1)return '日本シリーズ 第'+(T.stage+1)+'戦';
  if(T.mode===2)return 'オールスターゲーム';
@@ -47,50 +58,52 @@ function initTourney(){let lg=leagueTeams();
  else if(modeIdx===3){let pool=TEAMS.slice(0,12).map((t,i)=>i).filter(i=>i!==selTeam).sort(()=>Math.random()-.5);T={mode:3,team:selTeam,league,stage:0,opps:pool.slice(0,4),history:[],finished:false,champion:false}}
  if(T&&T.opps)oppTeam=T.opps[0];saveT()}
 const PTYPES=[['速球',1,0],['曲球',.86,26],['滑球',.92,-22],['指叉',.9,10]];
-let screen='credit',credits=6,players=1,modeIdx=0,league='CENTRAL',selTeam=1,oppTeam=7,pickFor=1,selPitcher=[0,0],menuT=20,blink=0,buttons=[],muted=localStorage.getItem('yakyu_mute')==='1',audio=null;
-let G=null,cursor={x:422,y:272},pitchType=0,lastTs=0,overlay=null;
+let screen='credit',credits=(()=>{let c=parseInt(localStorage.getItem('yakyu_credits'),10);return Number.isFinite(c)&&c>=0&&c<=99?c:6})(),players=1,modeIdx=0,league='CENTRAL',selTeam=1,oppTeam=7,pickFor=1,selPitcher=[0,0],menuT=20,blink=0,buttons=[],muted=localStorage.getItem('yakyu_mute')==='1',audio=null;
+function saveCredits(){try{localStorage.setItem('yakyu_credits',String(credits))}catch(e){}}
+let G=null,cursor={x:422,y:272},pitchType=0,lastTs=0,overlay=null,gameGen=0;
+function later(fn,ms){let g=gameGen,gg=G;setTimeout(()=>{if(g===gameGen&&G===gg&&screen==='game')fn()},ms)}
 function beep(f,d=.08,t='square',v=.1){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
 function teamIdx(id){return TEAMS.findIndex(t=>t.id===id)}
 function leagueTeams(){return (league==='CENTRAL'?CENTRAL:PACIFIC).map(teamIdx)}
 function txt(s,px,py,size=20,color='#fff',align='center',bold=true){x.fillStyle=color;x.font=(bold?'900 ':'')+size+'px "Courier New",monospace';x.textAlign=align;x.textBaseline='middle';x.fillText(s,px,py)}
 function rect(px,py,w,h,c){x.fillStyle=c;x.fillRect(px,py,w,h)}
 function btn(px,py,w,h,label,fn,opts={}){buttons.push({x:px,y:py,w,h,fn});if(!opts.hide){rect(px,py,w,h,opts.bg||'rgba(0,0,60,.85)');x.strokeStyle=opts.bc||'#fff';x.lineWidth=2;x.strokeRect(px+1,py+1,w-2,h-2);txt(label,px+w/2,py+h/2,opts.fs||17,opts.fg||'#fff')}}
-function drawFlag(t,fx,fy,fw,fh){let im=img(FLAGS,t.id);if(im){let sc=Math.min(fw/im.naturalWidth,fh/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc;x.drawImage(im,fx+(fw-w)/2,fy+(fh-h)/2,w,h)}else{rect(fx,fy,fw,fh,t.color);txt(t.short,fx+fw/2,fy+fh/2,20,'#fff')}}
+function drawFlag(t,fx,fy,fw,fh){let im=img(FLAGS,t.id);if(im){let sc=Math.min(fw/im.naturalWidth,fh/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc;x.drawImage(im,fx+(fw-w)/2,fy+(fh-h)/2,w,h)}else{rect(fx,fy,fw,fh,t.color);x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(fx+2,fy+2,fw-4,fh-4);txt(t.id==='cl_all'?'CENTRAL':t.id==='pl_all'?'PACIFIC':t.short,fx+fw/2,fy+fh/2-8,Math.min(20,fw/7),'#fff');txt(t.short,fx+fw/2,fy+fh/2+14,Math.min(16,fw/6),'#ffe600')}}
 function timeBox(){rect(742,336,92,42,'#000');x.strokeStyle='#fff';x.strokeRect(743,337,90,40);txt('TIME',788,348,13,'#fff');txt(String(Math.max(0,Math.ceil(menuT))),788,368,20,'#ffe600')}
 function menuBg(){rect(0,0,844,390,'#000040');for(let i=0;i<844;i+=4)for(let j=0;j<390;j+=4)if((i*7+j*13)%97<2)rect(i,j,2,2,'#001a66');rect(0,318,844,72,'#007a1e');for(let i=0;i<60;i++)rect((i*53)%844,322+(i*29)%62,10,3,'#00a028')}
 function drawCredit(){rect(0,0,844,390,'#000');txt('懷 舊 職 棒 街 機',422,78,44,'#ffe600');txt('1991 NIPPON PROFESSIONAL BASEBALL',422,122,19,'#4dd2ff');
  if(blink%1.2<.85)txt('PUSH 1P OR 2P START BUTTON',422,196,30,'#fff');
  btn(252,232,150,52,'▶ 1P START',()=>startFlow(1),{bg:'#c80000',fs:20});
  btn(442,232,150,52,'▶ 2P START',()=>startFlow(2),{bg:'#0040c8',fs:20});
- btn(652,232,140,52,'🪙 投幣 +1',()=>{credits++;beep(1320,.12)}, {fs:18});
- if(T&&!T.finished&&players===1)btn(292,292,260,38,'▶ つづきから 続き '+MODES[T.mode][1],()=>{modeIdx=T.mode;league=T.league;selTeam=T.team;oppTeam=T.mode===1?(T.league==='CENTRAL'?teamIdx('seibu'):teamIdx('giants')):T.opps[Math.min(T.stage,T.opps.length-1)];players=1;screen='pitcher';pickFor=1;menuT=20},{bg:'#007a1e',fs:15});
+ btn(652,232,140,52,'🪙 投幣 +1',()=>{credits++;saveCredits();beep(1320,.12)}, {fs:18});
+ if(T&&!T.finished)btn(292,292,260,38,'▶ つづきから 続き '+MODES[T.mode][1],()=>{if(credits<=0){say('投幣不足，請先投幣');return}credits--;saveCredits();modeIdx=T.mode;league=T.league;selTeam=T.team;oppTeam=T.mode===1?(T.league==='CENTRAL'?teamIdx('seibu'):teamIdx('giants')):T.opps[Math.min(T.stage,T.opps.length-1)];players=1;screen='pitcher';pickFor=1;menuT=20},{bg:'#007a1e',fs:15});
  txt('CREDITS '+credits,422,344,20,'#ffe600');txt('© 1991 懷舊街機重製',422,372,14,'#888');
  btn(772,10,62,34,muted?'🔇':'🔊',()=>{muted=!muted;localStorage.setItem('yakyu_mute',muted?'1':'0')},{fs:18})}
-function startFlow(p){if(credits<=0){beep(160,.3);return}credits--;players=p;screen='mode';menuT=20;beep(880,.12)}
+function startFlow(p){if(credits<=0){say('投幣不足，請先投幣');return}credits--;saveCredits();players=p;screen='mode';menuT=20;beep(880,.12)}
 function drawMode(){menuBg();txt('モードセレクト',422,52,34,'#fff');txt('選擇模式',422,88,17,'#ffe600');
- MODES.forEach((m,i)=>{let y=122+i*52;if(i===modeIdx)txt('▶',196,y+20,26,'#ff2020');btn(226,y,392,42,m[0],()=>{modeIdx=i;screen='league';menuT=20;beep(880,.1)},{bg:i===modeIdx?'#800000':'rgba(0,0,60,.85)',fs:19});txt(m[1],700,y+20,15,'#cfe8ff')});timeBox()}
+ MODES.forEach((m,i)=>{let y=122+i*52;if(i===modeIdx)txt('▶',196,y+20,26,'#ff2020');btn(226,y,392,42,m[0],()=>{modeIdx=i;screen='league';menuT=20;beep(880,.1)},{bg:i===modeIdx?'#800000':'rgba(0,0,60,.85)',fs:19});txt(m[1],700,y+20,15,'#cfe8ff')});btn(8,336,120,42,'◀ 返回',()=>{credits++;saveCredits();screen='credit'},{fs:16});timeBox()}
 function drawLeague(){menuBg();txt('リーグセレクト',422,54,34,'#fff');
  btn(72,120,320,130,'CENTRAL LEAGUE',()=>pickLeague('CENTRAL'),{bg:'#003a8c',fs:24});
  btn(452,120,320,130,'PACIFIC LEAGUE',()=>pickLeague('PACIFIC'),{bg:'#8c0000',fs:24});
- txt('中央聯盟',232,272,18,'#fff');txt('太平洋聯盟',612,272,18,'#fff');txt('PBL',422,185,26,'#ffe600');timeBox()}
+ txt('中央聯盟',232,272,18,'#fff');txt('太平洋聯盟',612,272,18,'#fff');txt('PBL',422,185,26,'#ffe600');btn(8,336,120,42,'◀ 返回',()=>{screen='mode';menuT=20},{fs:16});timeBox()}
 function pickLeague(l){league=l;beep(880,.1);
- if(modeIdx===2&&players===1){selTeam=l==='CENTRAL'?12:13;oppTeam=l==='CENTRAL'?13:12;T={mode:2,team:selTeam,league:l,stage:0,opps:[oppTeam],history:[],finished:false,champion:false};saveT();screen='pitcher';pickFor=1}
+ if(modeIdx===2){selTeam=l==='CENTRAL'?12:13;oppTeam=l==='CENTRAL'?13:12;if(players===1){T={mode:2,team:selTeam,league:l,stage:0,opps:[oppTeam],history:[],finished:false,champion:false};saveT()}screen='pitcher';pickFor=1}
  else{screen='team';pickFor=1}menuT=20}
 function drawTeam(){menuBg();txt(pickFor===1?'1P チームセレクト':(players===2?'2P チームセレクト':'CPU チーム'),422,44,30,'#fff');txt(league+' LEAGUE',422,76,16,'#ffe600');
- leagueTeams().forEach((ti,i)=>{let t=TEAMS[ti],y=96+i*42;txt(pickFor===1?'1P':'2P',238,y+17,18,'#ff4040');btn(282,y,280,36,t.short+'  '+t.name,()=>pickTeam(ti),{bg:t.dark,fs:18});drawFlag(t,576,y-2,64,40);x.strokeStyle='#888';x.lineWidth=2;x.strokeRect(668,y,86,36);txt(players===2?'2P':'CPU',711,y+18,15,'#888')});timeBox()}
-function pickTeam(ti){beep(880,.1);if(pickFor===1){selTeam=ti;if(players===2){pickFor=2;menuT=20}else{initTourney();screen='pitcher';pickFor=1;menuT=20}}else{oppTeam=ti;screen='pitcher';pickFor=1;menuT=20}}
+ leagueTeams().forEach((ti,i)=>{let t=TEAMS[ti],y=96+i*42;txt(pickFor===1?'1P':'2P',238,y+17,18,'#ff4040');btn(282,y,280,36,t.short+'  '+t.name,()=>pickTeam(ti),{bg:t.dark,fs:18});drawFlag(t,576,y-2,64,40);x.strokeStyle='#888';x.lineWidth=2;x.strokeRect(668,y,86,36);txt(players===2?'2P':'CPU',711,y+18,15,'#888')});btn(8,336,120,42,'◀ 返回',()=>{if(players===2&&pickFor===2){pickFor=1;menuT=20}else{screen='league';menuT=20}},{fs:16});timeBox()}
+function pickTeam(ti){if(pickFor===2&&ti===selTeam){say('2P 不能選與 1P 相同的球隊');return}beep(880,.1);if(pickFor===1){selTeam=ti;if(players===2){pickFor=2;menuT=20}else{initTourney();screen='pitcher';pickFor=1;menuT=20}}else{oppTeam=ti;screen='pitcher';pickFor=1;menuT=20}}
 function drawPitcher(){menuBg();txt('先発投手セレクト',422,42,32,'#fff');txt(players===2?(pickFor===1?'1P 選擇先發投手':'2P 選擇先發投手'):'選擇先發投手（CPU 已決定）',422,72,16,'#ffe600');
  [[selTeam,70,'1P'],[oppTeam,452,players===2?'2P':'CPU']].forEach(([ti,px,lab],side)=>{let t=TEAMS[ti];drawFlag(t,px+96,86,130,52);txt(lab+' '+t.short,px+161,152,19,'#fff');
-  t.pitchers.forEach((p,i)=>{let y=172+i*40,active=(players===2?pickFor===side+1:side===0);btn(px,y,322,34,p[0]+'  '+(i%2?'左投':'右投')+'  '+p[1]+'km',()=>pickPitcher(side,i),{bg:selPitcher[side]===i&&active?'#800000':'rgba(0,0,60,.85)',fs:17})})});timeBox()}
-function pickPitcher(side,i){if(players===2&&pickFor!==side+1)return;if(players===1&&side!==0)return;selPitcher[side]=i;beep(880,.1);
+  t.pitchers.forEach((p,i)=>{let y=172+i*40,active=(players===2?pickFor===side+1:side===0);btn(px,y,322,34,p[0]+'  '+handOf(p[0])+'投  '+p[1]+'km',()=>pickPitcher(side,i),{bg:selPitcher[side]===i&&active?'#800000':'rgba(0,0,60,.85)',fs:17})})});btn(8,8,104,38,'◀ 返回',()=>{if(players===2&&pickFor===2){pickFor=1;menuT=20}else if(modeIdx===2){screen='league';menuT=20}else{screen='team';pickFor=1;menuT=20}},{fs:16});timeBox()}
+function pickPitcher(side,i){if(players===2&&pickFor!==side+1){say('現在由 '+(pickFor===1?'1P':'2P')+' 選投手');return}if(players===1&&side!==0){say('CPU 投手由電腦決定');return}selPitcher[side]=i;beep(880,.1);
  if(players===2&&pickFor===1){pickFor=2;menuT=20;return}if(players===1)selPitcher[1]=Math.floor(Math.random()*5);screen='intro';menuT=4}
-function drawIntro(){menuBg();txt(MODES[modeIdx][1]+(T&&T.mode===1?'  '+T.series[0]+'勝 - '+T.series[1]+'勝':''),422,52,26,'#ffe600');txt(stageLabel(),422,92,34,'#fff');
+function drawIntro(){menuBg();txt(MODES[modeIdx][1]+(players===1&&T&&T.mode===1&&modeIdx===1?'  '+T.series[0]+'勝 - '+T.series[1]+'勝':''),422,52,26,'#ffe600');txt(stageLabel(),422,92,34,'#fff');
  drawFlag(TEAMS[selTeam],92,130,240,130);drawFlag(TEAMS[oppTeam],512,130,240,130);txt('VS',422,196,40,'#ff2020');
  txt('1P '+TEAMS[selTeam].name,212,282,20,'#fff');txt((players===2?'2P ':'CPU ')+TEAMS[oppTeam].name,632,282,20,'#fff');
  txt('先発 '+TEAMS[selTeam].pitchers[selPitcher[0]][0]+'  vs  '+TEAMS[oppTeam].pitchers[selPitcher[1]][0],422,318,17,'#cfe8ff');
  btn(332,336,180,44,'PLAY BALL!',()=>newGame(),{bg:'#c80000',fs:20})}
 /* ===== game ===== */
-function newGame(){G={inning:1,top:true,outs:0,balls:0,strikes:0,bases:[0,0,0],score:[0,0],hits:[0,0],order:[0,0],phase:'wait',t:0,ball:null,result:'',resultT:0,swingT:0,over:false,speed:0,pitches:[0,0],today:[Array.from({length:9},()=>[]),Array.from({length:9},()=>[])],walk:0,field:null,fallT:0,lineups:[TEAMS[selTeam].lineup.slice(),TEAMS[oppTeam].lineup.slice()],benches:[TEAMS[selTeam].bench.slice(),TEAMS[oppTeam].bench.slice()],usedPit:[[selPitcher[0]],[selPitcher[1]]]};overlay=null;screen='game';menuT=99;startAtBat()}
+function newGame(){gameGen++;G={inning:1,top:true,outs:0,balls:0,strikes:0,bases:[0,0,0],score:[0,0],hits:[0,0],order:[0,0],phase:'wait',t:0,ball:null,result:'',resultT:0,swingT:0,over:false,speed:0,pitches:[0,0],today:[Array.from({length:9},()=>[]),Array.from({length:9},()=>[])],walk:0,field:null,fallT:0,lineups:[TEAMS[selTeam].lineup.slice(),TEAMS[oppTeam].lineup.slice()],benches:[TEAMS[selTeam].bench.slice(),TEAMS[oppTeam].bench.slice()],usedPit:[[selPitcher[0]],[selPitcher[1]]]};overlay=null;screen='game';menuT=99;startAtBat()}
 function batSide(){return G.top?1:0} // 0=1P team(bottom),1=opp(top first)
 function batTeam(){return TEAMS[batSide()===0?selTeam:oppTeam]}
 function pitTeam(){return TEAMS[batSide()===0?oppTeam:selTeam]}
@@ -99,35 +112,40 @@ function pitcher(){return pitTeam().pitchers[selPitcher[batSide()===0?1:0]]}
 function humanBat(){return players===2||batSide()===0}
 function humanPit(){return players===2||batSide()===1}
 function startAtBat(){G.balls=0;G.strikes=0;G.phase='walk';G.walk=0;G.ball=null;menuT=99}
-function throwPitch(tx,ty){if(!G||G.phase!=='wait')return;let p=pitcher(),pt=PTYPES[pitchType];
- let gx=tx!==undefined?tx:422+(Math.random()*150-75),gy=ty!==undefined?ty:272+(Math.random()*110-55);
- G.speed=Math.round(p[1]*pt[1]+Math.random()*4-2);G.pitches[batSide()===0?1:0]++;
- let dead=Math.random()<0.03;if(dead){gx=(G.order[batSide()]%2===0)?318:526;gy=268}
- G.ball={t:0,dur:humanBat()?0.95:0.8,tx:gx,ty:gy,bx:422,by:196,curve:pt[2],dead};G.phase='windup';G.t=0;beep(440,.08)}
-function cpuPitchSoon(){setTimeout(()=>{if(G&&screen==='game'&&G.phase==='wait'&&!humanPit()){pitchType=Math.floor(Math.random()*4);throwPitch()}},650)}
-function cpuSwingCheck(){if(humanBat()||!G.ball)return;let b=batter();if(G.ball.t>0.82&&Math.random()<0.55+b[1]/300)doSwing(true)}
-function doSwing(cpu){if(!G||G.phase!=='pitch'||!G.ball)return;G.swingT=0.35;beep(220,.06,'sawtooth',.06);
- let b=G.ball,bt=batter(),dx=cursor.x-b.tx,dy=cursor.y-b.ty,dist=cpu?Math.random()*70:Math.hypot(dx,dy),timing=Math.abs(b.t-0.92);
- let quality=(1-dist/150)*(1-timing*2.2)+bt[1]/400;
- if(b.t<0.55||quality<0.18){resolvePitch('swingmiss')}else if(quality<0.42){resolvePitch(Math.random()<.6?'foul':'swingmiss')}
- else{let power=bt[2]/100,r=Math.random()+quality*0.55+power*0.25;
-  if(r>1.62)hitResult(4);else if(r>1.38)hitResult(Math.random()<.5?3:2);else if(r>1.05)hitResult(1);else if(r>0.82)outResult('OUT!');else resolvePitch('foul')}}
+function throwPitch(tx,ty){if(!G||G.phase!=='wait'||overlay)return;let p=pitcher(),pt=PTYPES[pitchType],pitIdx=batSide()===0?1:0;
+ let fatigue=Math.max(0,G.pitches[pitIdx]-70);
+ let gx=tx!==undefined?tx:422+(Math.random()*170-85),gy=ty!==undefined?ty:272+(Math.random()*126-63);
+ if(fatigue>0){gx+=(Math.random()*2-1)*fatigue*0.7;gy+=(Math.random()*2-1)*fatigue*0.7}
+ G.speed=Math.max(110,Math.round(p[1]*pt[1]+Math.random()*4-2-Math.min(9,fatigue/8)));G.pitches[pitIdx]++;
+ let dead=Math.random()<0.03;if(dead){gx=handOf(batter()[0])==='右'?318:526;gy=268}
+ let zone=Math.abs(gx-422)<=52&&Math.abs(gy-272)<=46;
+ let swingP=dead?0:(zone?0.68:0.24)+(G.strikes>=2?0.16:0);
+ G.ball={t:0,dur:humanBat()?1.05:0.85,tx:gx,ty:gy,bx:422,by:196,curve:pt[2],dead,cpuSwing:Math.random()<swingP,swingAt:0.86+Math.random()*0.12};
+ G.phase='windup';G.t=0;beep(440,.08)}
+function cpuPitchSoon(){later(()=>{if(G.phase==='wait'&&!humanPit()&&!overlay){pitchType=Math.floor(Math.random()*4);throwPitch()}},650)}
+function cpuSwingCheck(){if(humanBat()||!G.ball||G.ball.dead)return;if(G.ball.cpuSwing&&G.ball.t>=G.ball.swingAt)doSwing(true)}
+function doSwing(cpu){if(!G)return;if(G.phase==='wait'&&humanBat()){G.swingT=0.35;say('投手尚未投球');return}if(G.phase!=='pitch'||!G.ball)return;G.swingT=0.35;beep(220,.06,'sawtooth',.06);
+ if(G.ball.dead){resolvePitch('take');return}
+ let b=G.ball,bt=batter(),dx=cursor.x-b.tx,dy=cursor.y-b.ty,dist=cpu?Math.max(8,18+Math.random()*58-(bt[1]-70)*0.5):Math.hypot(dx,dy),timing=Math.abs(b.t-0.94);
+ let quality=(1-dist/190)*(1-timing*1.35)+bt[1]/500;
+ if(b.t<0.5||quality<0.08){resolvePitch('swingmiss')}else if(quality<0.34){resolvePitch(Math.random()<.65?'foul':'swingmiss')}
+ else{let power=bt[2]/100,r=Math.random()+quality*0.6+power*0.25;
+  if(r>1.62)hitResult(4);else if(r>1.38)hitResult(Math.random()<.5?3:2);else if(r>1.02)hitResult(1);else if(r>0.8)outResult('OUT!');else resolvePitch('foul')}}
 function inZone(b){return Math.abs(b.tx-422)<=52&&Math.abs(b.ty-272)<=46}
 function resolvePitch(kind){if(!G||G.phase==='result')return;let b=G.ball;
  if(b&&b.dead){G.ball=null;G.fallT=1.4;recordToday('死球');banner('DEAD BALL',G.speed+'km/h');advance(1,true);nextBatter();return}
  if(kind==='take'){kind=inZone(b)?'strike':'ball'}
  G.ball=null;
- if(kind==='ball'){G.balls++;banner('BALL',G.speed+'km/h');if(G.balls>=4){banner('FOUR BALL',G.speed+'km/h');advance(1,true);nextBatter()}else afterPitch()}
- else if(kind==='strike'||kind==='swingmiss'){G.strikes++;banner(kind==='swingmiss'?'SWING! STRIKE':'STRIKE',G.speed+'km/h');if(G.strikes>=3){banner('STRIKE OUT!',G.speed+'km/h');recordOut()}else afterPitch()}
+ if(kind==='ball'){G.balls++;banner('BALL',G.speed+'km/h');if(G.balls>=4){banner('FOUR BALL',G.speed+'km/h');recordToday('四壞');advance(1,true);nextBatter()}else afterPitch()}
+ else if(kind==='strike'||kind==='swingmiss'){G.strikes++;banner(kind==='swingmiss'?'SWING! STRIKE':'STRIKE',G.speed+'km/h');if(G.strikes>=3){banner('STRIKE OUT!',G.speed+'km/h');recordToday('三振');recordOut()}else afterPitch()}
  else if(kind==='foul'){if(G.strikes<2)G.strikes++;banner('FOUL',G.speed+'km/h');afterPitch()}}
 function banner(s,sub){G.result=s;G.resultSub=sub||'';G.resultT=1.15;G.phase='result';beep(s.includes('OUT')?180:760,.18,'square',.12)}
-function afterPitch(){setTimeout(()=>{if(G&&screen==='game'&&!G.over){G.phase='wait';G.result='';if(!humanPit())cpuPitchSoon()}},1150)}
+function afterPitch(){later(()=>{if(!G.over){G.phase='wait';G.result='';if(!humanPit()&&!overlay)cpuPitchSoon()}},1150)}
 function recordToday(s){G.today[batSide()][G.order[batSide()]].push(s)}
-function advance(n,walk){let runs=0,nb=[0,0,0];
- for(let i=2;i>=0;i--){if(G.bases[i]){let dest=i+n;if(dest>=3)runs++;else nb[dest]=1}}
- if(walk){if(G.bases[0]&&G.bases[1]&&G.bases[2])runs++;else if(G.bases[0]&&G.bases[1])nb[2]=1;else if(G.bases[0])nb[1]=1;nb[0]=1}
- else if(n>=4)runs++;else nb[n-1]=1;
- G.bases=nb;G.score[batSide()]+=runs;return runs}
+function advance(n,walk){let runs=0;
+ if(walk){let nb=G.bases.slice();if(nb[0]&&nb[1]&&nb[2])runs=1;else{if(nb[0]&&nb[1])nb[2]=1;if(nb[0])nb[1]=1;nb[0]=1}G.bases=nb}
+ else{let nb=[0,0,0];for(let i=2;i>=0;i--){if(G.bases[i]){let dest=i+n;if(dest>=3)runs++;else nb[dest]=1}}if(n>=4)runs++;else nb[n-1]=1;G.bases=nb}
+ G.score[batSide()]+=runs;return runs}
 function hitResult(n){startField(n)}
 function outResult(s){startField(0)}
 function startField(n){G.ball=null;let ang=(Math.random()*1.5-0.75); // -left..right
@@ -137,11 +155,12 @@ function finishField(){let f=G.field;G.field=null;
  if(f.n>0){G.hits[batSide()]++;recordToday(f.n===4?'本':f.n+'安');let runs=advance(f.n,false);
   banner(f.n===4?'HOME RUN!!':f.n===3?'3 BASE HIT!':f.n===2?'2 BASE HIT!':'HIT!',runs?runs+' RUN!':'');beep(1040,.3,'sawtooth',.12);nextBatter()}
  else{recordToday('凡');banner('OUT!','');recordOut()}}
-function recordOut(){G.outs++;if(G.outs>=3){setTimeout(switchSide,1200)}else nextBatter()}
-function nextBatter(){G.order[batSide()]=(G.order[batSide()]+1)%9;setTimeout(()=>{if(G&&screen==='game'&&!G.over&&G.outs<3)startAtBat()},1200)}
+function recordOut(){G.outs++;if(G.outs>=3){later(switchSide,1200)}else nextBatter()}
+function nextBatter(){if(checkWalkOff())return;G.order[batSide()]=(G.order[batSide()]+1)%9;later(()=>{if(!G.over&&G.outs<3)startAtBat()},1200)}
+function checkWalkOff(){if(G&&G.inning>=9&&!G.top&&G.score[0]>G.score[1]&&!G.over){later(()=>gameOver(),1300);return true}return false}
 function switchSide(){if(!G)return;G.outs=0;G.bases=[0,0,0];
  if(G.top){G.top=false}else{G.top=true;G.inning++}
- if(G.inning>9||(G.inning===9&&!G.top&&G.score[0]>G.score[1])){gameOver();return}
+ if(G.inning>12||(G.inning>=9&&!G.top&&G.score[0]>G.score[1])){gameOver();return}
  G.result='';startAtBat()}
 function gameOver(){G.over=true;G.phase='over';screen='result';beep(880,.4)}
 function drawPixelPlayer(px,py,s,team,pose){let j=JERSEYS[team.id],skin='#f2c49b';
@@ -150,7 +169,7 @@ function drawPixelPlayer(px,py,s,team,pose){let j=JERSEYS[team.id],skin='#f2c49b
  rect(px-15*s,py+66*s,13*s,6*s,'#111');rect(px+3*s,py+66*s,13*s,6*s,'#111');
  // torso jersey
  rect(px-18*s,py-6*s,36*s,42*s,'#fff');if(j&&j.pin){x.strokeStyle=j.pin;x.lineWidth=Math.max(1,2*s);for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(px+i*8*s,py-6*s);x.lineTo(px+i*8*s,py+36*s);x.stroke()}}
- rect(px-18*s,py+30*s,36*s,6*s,j?j.trim:'#111');txt(j?j.word:'',px,py+12*s,Math.max(7,11*s),j?j.main:'#111');
+ rect(px-18*s,py+30*s,36*s,6*s,j?j.trim:'#111');{let w=j?j.word:'';txt(w,px,py+12*s,Math.max(5,Math.min(11,34/Math.max(1,w.length*0.62))*s),j?j.main:'#111')}
  // head + cap/helmet
  rect(px-11*s,py-34*s,22*s,28*s,skin);rect(px-13*s,py-28*s,4*s,14*s,'#2a1a10');rect(px+9*s,py-28*s,4*s,14*s,'#2a1a10');rect(px-12*s,py-40*s,24*s,12*s,j?j.cap:'#111');rect(px-12*s,py-29*s,24*s,3*s,j?j.trim:'#333');rect(px-6*s,py-22*s,3*s,4*s,'#111');rect(px+3*s,py-22*s,3*s,4*s,'#111');rect(px-1*s,py-17*s,3*s,5*s,'#d89a6a');rect(px-4*s,py-11*s,8*s,2*s,'#8a4a3a');
  if(pose==='bat'||pose==='swing'){rect(px-13*s,py-42*s,26*s,16*s,j?j.cap:'#111');
@@ -181,30 +200,34 @@ function drawMinimap(mx,my){rect(mx-52,my-52,104,104,'rgba(0,0,0,.55)');x.stroke
  [[mx+38,my],[mx,my-38],[mx-38,my]].forEach((b,i)=>{x.fillStyle=G.bases[i]?'#ff2020':'#fff';x.beginPath();x.arc(b[0],b[1],G.bases[i]?7:5,0,7);x.fill()});
  rect(mx-5,my+33,10,10,'#fff');txt('壘包',mx,my-46,11,'#ffe600')}
 function drawRunnerWindow(){let occ=[0,1,2].filter(i=>G.bases[i]);if(!occ.length)return;
- let i=occ[occ.length-1],label=['一壘跑者','二壘跑者','三壘跑者'][i];
- let wx=i===0?656:8,wy=96;rect(wx,wy,180,118,'rgba(0,0,40,.9)');x.strokeStyle='#ffe600';x.lineWidth=2;x.strokeRect(wx+1,wy+1,178,116);
- rect(wx+4,wy+26,172,88,'#2ea83e');rect(wx+4,wy+86,172,28,'#b07840');
- let lead=Math.sin(blink*4)*8;drawPixelPlayer(wx+70+lead,wy+52,.72,batTeam(),'field');
- rect(wx+118,wy+96,20,10,'#fff');txt(label+' 離壘',wx+90,wy+14,15,'#ffe600')}
+ let wx=596,wy=92;rect(wx,wy,240,118,'rgba(0,0,40,.97)');x.strokeStyle='#ffe600';x.lineWidth=2;x.strokeRect(wx+1,wy+1,238,116);
+ rect(wx+4,wy+28,232,86,'#2ea83e');rect(wx+4,wy+88,232,26,'#b07840');
+ txt('跑者 '+occ.map(i=>['一壘','二壘','三壘'][i]).join('・'),wx+120,wy+15,15,'#ffe600');
+ occ.forEach((bi,k)=>{let cx=wx+44+k*76,lead=Math.sin(blink*4+k)*5;drawPixelPlayer(cx+lead,wy+52,.62,batTeam(),'field');
+  rect(cx+22,wy+98,18,9,'#fff');txt(['1B','2B','3B'][bi],cx,wy+104,12,'#fff')})}
 function drawPortraitCard(){let bt=batTeam(),b=batter(),o=G.order[batSide()];
  rect(212,72,420,196,'rgba(0,0,50,.94)');x.strokeStyle='#ffe600';x.lineWidth=3;x.strokeRect(213,73,418,194);
  let im=img(ANIME,bt.id+'_bat');if(im)x.drawImage(im,228,86,150,168);else drawPixelPlayer(302,150,1.1,bt,'bat');
  txt((o+1)+'番  '+b[0],398,112,26,'#fff','left');
  txt(bt.name,398,146,17,'#4dd2ff','left');
- txt('AVG .'+(240+b[1])+'   HR '+(b[2]-40),398,182,19,'#ffe600','left');
+ txt('AVG '+avgStr(b)+'   HR '+hrNum(b)+'   '+handOf(b[0])+'打',398,182,19,'#ffe600','left');
  txt('今日 '+(G.today[batSide()][o].join(' ')||'—'),398,214,16,'#fff','left');
- txt(TEAMS[oppTeam].short+' '+G.score[1]+' - '+G.score[0]+' '+TEAMS[selTeam].short,398,244,16,'#cfe8ff','left')}
-function drawOverlay(){if(!overlay)return;rect(0,0,844,390,'rgba(0,0,20,.72)');
+ txt(shortOf(TEAMS[oppTeam])+' '+G.score[1]+' - '+G.score[0]+' '+shortOf(TEAMS[selTeam]),398,244,16,'#cfe8ff','left')}
+function drawOverlay(){if(!overlay)return;rect(0,0,844,390,'rgba(0,0,20,.72)');buttons.push({x:0,y:0,w:844,h:390,fn:()=>{}});
  if(overlay==='pitch'){let pitIdx=batSide()===0?1:0,t=pitTeam();
   txt('投手交代  換投',422,52,30,'#fff');txt(t.name+'  （已登板不可再上場）',422,84,16,'#ffe600');
   t.pitchers.forEach((pp,i)=>{let used=G.usedPit[pitIdx].includes(i),cur=selPitcher[pitIdx]===i;
-   btn(272,104+i*46,300,40,pp[0]+'  ERA '+(2.4+(90-pp[2])/20).toFixed(2)+'  STR '+pp[2]+(cur?'  登板中':used?'  已退場':''),()=>{if(used)return;selPitcher[pitIdx]=i;G.usedPit[pitIdx].push(i);G.pitches[pitIdx]=0;overlay=null;banner('投手交代',pp[0]);afterPitch()},{bg:used?'#333':'rgba(0,0,90,.95)',fg:used?'#888':'#fff',fs:16})})}
+   btn(272,104+i*46,300,40,pp[0]+'  '+handOf(pp[0])+'投  ERA '+(2.4+(90-pp[2])/20).toFixed(2)+'  STR '+pp[2]+(cur?'  登板中':used?'  已退場':''),()=>{if(cur){say(pp[0]+' 正在登板中');return}if(used){say(pp[0]+' 已退場，不能再上場');return}selPitcher[pitIdx]=i;G.usedPit[pitIdx].push(i);G.pitches[pitIdx]=0;overlay=null;banner('投手交代',pp[0]);afterPitch()},{bg:used?'#333':'rgba(0,0,90,.95)',fg:used?'#888':'#fff',fs:16})})}
+ else if(overlay==='abandon'){txt('棄局確認',422,110,34,'#fff');
+  txt(players===1&&T&&T.mode===modeIdx?'棄局將以敗戰結算，不能免費重打':'棄局離開本場（投幣不退還）',422,160,19,'#ffe600');
+  btn(242,210,160,50,'確定棄局',()=>{overlay=null;gameGen++;if(players===1&&T&&T.mode===modeIdx){if(G.score[0]>=G.score[1])G.score[1]=G.score[0]+1;gameOver()}else{G=null;screen='credit'}},{bg:'#c80000',fs:19});
+  btn(442,210,160,50,'繼續比賽',()=>{overlay=null;if(G.phase==='wait'&&!humanPit())cpuPitchSoon()},{bg:'#007a1e',fs:19});return}
  else{let side=batSide(),t=batTeam();
   txt('代打  PH',422,52,30,'#fff');txt(t.name+'  板凳',422,84,16,'#ffe600');
   if(!G.benches[side].length)txt('板凳已用完',422,160,20,'#ff8080');
-  G.benches[side].forEach((pp,i)=>{btn(272,104+i*46,300,40,'PH '+pp[0]+'  AVG .'+(240+pp[1])+'  HR '+(pp[2]-40),()=>{
-   G.lineups[side][G.order[side]]=pp;G.benches[side].splice(i,1);G.today[side][G.order[side]]=[];G.balls=0;G.strikes=0;overlay=null;G.phase='walk';G.walk=0;banner('代打',pp[0])},{bg:'rgba(90,0,0,.95)',fs:16})})}
- btn(352,340,140,40,'CANCEL',()=>overlay=null,{fs:17})}
+  G.benches[side].forEach((pp,i)=>{btn(272,104+i*46,300,40,'PH '+pp[0]+'  '+handOf(pp[0])+'打  AVG '+avgStr(pp)+'  HR '+hrNum(pp),()=>{
+   G.lineups[side][G.order[side]]=pp;G.benches[side].splice(i,1);G.today[side][G.order[side]]=[];overlay=null;G.result='代打 '+pp[0];G.resultSub=G.balls+'B '+G.strikes+'S 繼承球數';G.resultT=1.15;G.phase='walk';G.walk=0;beep(760,.15)},{bg:'rgba(90,0,0,.95)',fs:16})})}
+ btn(352,340,140,40,'CANCEL',()=>{overlay=null;if(G.phase==='wait'&&!humanPit())cpuPitchSoon()},{fs:17})}
 function drawFielding(){let f=G.field,pt=pitTeam(),bt=batTeam();
  // high-angle tracking camera follows ball: world coords, camera centers ball progress
  let prog=Math.min(1,f.t/f.dur),ballA=f.ang,ballD=f.dist*Math.min(1,prog*1.35);
@@ -237,14 +260,14 @@ function drawFielding(){let f=G.field,pt=pitTeam(),bt=batTeam();
  if(f.n===4&&prog>0.55)txt('スタンドへ!',422,70,34,'#ffe600');
  drawMinimap(772,318);
  rect(8,8,196,52,'rgba(0,0,0,.82)');x.strokeStyle='#fff';x.strokeRect(9,9,194,50);
- txt(G.inning+'回'+(G.top?'表':'裏')+'  '+TEAMS[oppTeam].short+' '+G.score[1]+' - '+G.score[0]+' '+TEAMS[selTeam].short,16,34,15,'#fff','left')}
+ txt(G.inning+'回'+(G.top?'表':'裏')+'  '+shortOf(TEAMS[oppTeam])+' '+G.score[1]+' - '+G.score[0]+' '+shortOf(TEAMS[selTeam]),16,34,15,'#fff','left')}
 function drawGame(){if(G.phase==='field'&&G.field){drawFielding();return}drawField();let bt=batTeam(),pt=pitTeam(),b=batter(),p=pitcher();
  // fielders mid-ground
  [[300,210],[545,210],[368,178],[478,178]].forEach(f=>drawPixelPlayer(f[0],f[1],.42,pt,'field'));
  // pitcher small center
  let wind=G.phase==='windup';drawPixelPlayer(422,wind?172:180,wind?.66:.58,pt,'pitch');
  // batter foreground big ~half height, side by order parity
- let left=G.order[batSide()]%2===0,bx=left?150:694,walkOff=G.phase==='walk'?(1-G.walk)* (left?-90:90):0;
+ let left=handOf(b[0])==='右',bx=left?310:534,walkOff=G.phase==='walk'?(1-G.walk)* (left?-90:90):0;
  if(G.fallT>0){x.save();x.translate(bx,330);x.rotate(left?-1.25:1.25);drawPixelPlayer(0,-40,1.95,bt,'bat');x.restore()}
  else drawPixelPlayer(bx+walkOff,222,1.95,bt,G.swingT>0?'swing':'bat');
  // catcher foreground cropped bottom center
@@ -257,13 +280,12 @@ function drawGame(){if(G.phase==='field'&&G.field){drawFielding();return}drawFie
   x.strokeStyle='#ffe600';x.beginPath();x.arc(cursor.x,cursor.y,20,0,7);x.stroke();x.beginPath();x.moveTo(cursor.x-26,cursor.y);x.lineTo(cursor.x+26,cursor.y);x.moveTo(cursor.x,cursor.y-26);x.lineTo(cursor.x,cursor.y+26);x.stroke()}
  // HUD top-left score SBO
  rect(8,8,196,76,'rgba(0,0,0,.82)');x.strokeStyle='#fff';x.strokeRect(9,9,194,74);
- txt(G.inning+'回'+(G.top?'表':'裏')+'  '+TEAMS[oppTeam].short+' '+G.score[1]+' - '+G.score[0]+' '+TEAMS[selTeam].short,16,26,15,'#fff','left');
+ txt(G.inning+'回'+(G.top?'表':'裏')+'  '+shortOf(TEAMS[oppTeam])+' '+G.score[1]+' - '+G.score[0]+' '+shortOf(TEAMS[selTeam]),16,26,15,'#fff','left');
  [['S',G.strikes,'#ffe600',3],['B',G.balls,'#40ff70',4],['O',G.outs,'#ff4040',3]].forEach((r,i)=>{txt(r[0],24+i*62,58,15,'#fff');for(let k=0;k<r[3];k++){x.fillStyle=k<r[1]?r[2]:'#444';x.beginPath();x.arc(42+i*62+k*15,58,5.5,0,7);x.fill()}});
- txt('TIME '+Math.max(0,Math.ceil(menuT)),790,24,17,'#ffe600');
  // bottom cards batter left / pitcher right (swap by half)
  let today=G.today[batSide()][G.order[batSide()]].join(' ')||'—';
- let bCard=[8,bt,'bat',(G.order[batSide()]+1)+' '+b[0],['AVG .'+(240+b[1])+'  HR '+(b[2]-40),'今日 '+today]];
- let pCard=[596,pt,'pitch','P '+p[0],['STAMINA '+(100-G.pitches[batSide()===0?1:0]),'POWER '+p[2]]];
+ let bCard=[8,bt,'bat',(G.order[batSide()]+1)+' '+b[0],['AVG '+avgStr(b)+' HR '+hrNum(b)+' '+handOf(b[0])+'打','今日 '+today]];
+ let pCard=[596,pt,'pitch','P '+p[0],['STAMINA '+Math.max(0,100-G.pitches[batSide()===0?1:0]),handOf(p[0])+'投 POWER '+p[2]]];
  if(G.top){bCard[0]=596;pCard[0]=8}
  drawCard(bCard[0],296,240,bCard[1],bCard[2],bCard[3],bCard[4]);
  drawCard(pCard[0],296,240,pCard[1],pCard[2],pCard[3],pCard[4]);
@@ -272,17 +294,19 @@ function drawGame(){if(G.phase==='field'&&G.field){drawFielding();return}drawFie
  if(!overlay&&G.phase==='wait'&&humanPit())btn(8,238,104,44,'換投',()=>overlay='pitch',{bg:'#003a8c',fs:18});
  if(!overlay&&G.phase==='wait'&&humanBat())btn(8,238,104,44,'代打 PH',()=>overlay='pinch',{bg:'#8c0000',fs:17});
  if(!overlay&&G.phase==='wait'&&humanPit()){PTYPES.forEach((t,i)=>btn(262+i*82,252,76,36,t[0],()=>pitchType=i,{bg:i===pitchType?'#c80000':'rgba(0,0,60,.9)',fs:16}));
-  txt('點好球九宮格投球',422,238,15,'#fff');x.strokeStyle='#fff';x.lineWidth=2;for(let i=0;i<4;i++){x.beginPath();x.moveTo(370+i*35,150);x.lineTo(370+i*35,222);x.stroke();x.beginPath();x.moveTo(370,150+i*24);x.lineTo(475,150+i*24);x.stroke()}
-  buttons.push({x:370,y:150,w:105,h:72,fn:(mx,my)=>throwPitch(370+(mx-370)*1.0,226+(my-150)*1.28)})}
+  txt('點九宮格投球（框外=壞球）',136,196,14,'#fff');
+  rect(84,110,105,72,'rgba(0,0,40,.55)');x.strokeStyle='#fff';x.lineWidth=2;for(let i=0;i<4;i++){x.beginPath();x.moveTo(84+i*35,110);x.lineTo(84+i*35,182);x.stroke();x.beginPath();x.moveTo(84,110+i*24);x.lineTo(189,110+i*24);x.stroke()}
+  x.strokeStyle='#ffe600';x.lineWidth=2;x.strokeRect(84+(370-330)/184*105,110+(226-186)/172*72,104/184*105,92/172*72);
+  buttons.push({x:84,y:110,w:105,h:72,fn:(mx,my)=>throwPitch(330+(mx-84)/105*184,186+(my-110)/72*172)})}
  if(!overlay&&humanBat()&&(G.phase==='wait'||G.phase==='pitch'))btn(726,238,104,48,'揮棒!',()=>doSwing(false),{bg:'#c80000',fs:21});
  if(G.result&&G.resultT>0){txt(G.result,422,168,52,G.result.includes('HOME')?'#ffe600':'#fff');if(G.resultSub)txt(G.resultSub,422,206,24,'#4dd2ff')}
- btn(772,40,62,32,'選單',()=>{screen='credit';G=null;overlay=null},{fs:15});drawOverlay()}
+ if(!overlay)btn(772,40,62,32,'選單',()=>overlay='abandon',{fs:15});drawOverlay()}
 function drawResult(){menuBg();txt('GAME SET',422,70,44,'#ffe600');
  drawFlag(TEAMS[selTeam],122,110,220,110);drawFlag(TEAMS[oppTeam],502,110,220,110);
- txt(TEAMS[selTeam].short+' '+G.score[0]+' - '+G.score[1]+' '+TEAMS[oppTeam].short,422,252,34,'#fff');
+ txt(shortOf(TEAMS[selTeam])+' '+G.score[0]+' - '+G.score[1]+' '+shortOf(TEAMS[oppTeam]),422,252,34,'#fff');
  txt(G.score[0]===G.score[1]?'引き分け 平手':(G.score[0]>G.score[1]?'1P WIN!':'CPU WIN'),422,296,24,'#4dd2ff');
- if(T&&players===1){btn(292,326,260,46,'次へ進む ▶ 結算・排名',()=>advanceTourney(),{bg:'#c80000',fs:18})}
- else{btn(252,326,160,46,'再來一場',()=>{if(credits>0){credits--;screen='mode';menuT=20}},{bg:'#c80000',fs:18});
+ if(T&&players===1&&T.mode===modeIdx){btn(292,326,260,46,'次へ進む ▶ 結算・排名',()=>advanceTourney(),{bg:'#c80000',fs:18})}
+ else{btn(252,326,160,46,'再來一場',()=>{if(credits>0){credits--;saveCredits();screen='mode';menuT=20}else say('投幣不足，請先投幣')},{bg:'#c80000',fs:18});
  btn(442,326,160,46,'回投幣畫面',()=>screen='credit',{fs:18})}}
 function simMatch(){return Math.random()<.5}
 function advanceTourney(){if(!T){screen='credit';return}
@@ -305,7 +329,7 @@ function advanceTourney(){if(!T){screen='credit';return}
  else{if(!win){T.finished=true;T.finalRank=[9,5,3,2][Math.min(3,T.stage)]}
   else{T.stage++;if(T.stage>=4){T.finished=true;T.champion=true;T.finalRank=1}else oppTeam=T.opps[T.stage]}}
  saveT();screen='standings'}
-function drawStandings(){menuBg();txt(MODES[T.mode][0],422,40,28,'#fff');
+function drawStandings(){if(!T){screen='credit';drawCredit();return}menuBg();txt(MODES[T.mode][0],422,40,28,'#fff');
  txt(T.finished?(T.champion?'🏆 優勝 CHAMPION!':'終了 第'+T.finalRank+'位'):stageLabel()+' へ',422,74,24,T.champion?'#ffe600':'#4dd2ff');
  if(T.mode===0){let lg=(T.league==='CENTRAL'?CENTRAL:PACIFIC).map(teamIdx).sort((a,b)=>T.standings[b].w-T.standings[a].w);
   lg.forEach((ti,i)=>{let y=108+i*34;if(ti===selTeam)rect(262,y-15,320,30,'rgba(200,0,0,.75)');
@@ -322,26 +346,28 @@ function drawStandings(){menuBg();txt(MODES[T.mode][0],422,40,28,'#fff');
  else btn(292,336,260,44,'回投幣畫面',()=>{T=null;saveT();screen='credit'},{bg:'#007a1e',fs:18})}
 function update(dt){blink+=dt;
  if(['mode','league','team','pitcher'].includes(screen)){menuT-=dt;if(menuT<=0){menuT=20;
-   if(screen==='mode'){screen='league'}else if(screen==='league'){league='CENTRAL';screen='team';pickFor=1}
-   else if(screen==='team'){pickTeam(leagueTeams()[0])}else if(screen==='pitcher'){pickPitcher(players===2?pickFor-1:0,0)}}}
+   if(screen==='mode'){screen='league'}else if(screen==='league'){pickLeague('CENTRAL')}
+   else if(screen==='team'){let lt=leagueTeams();pickTeam(pickFor===2?lt.find(i=>i!==selTeam):lt[0])}else if(screen==='pitcher'){pickPitcher(players===2?pickFor-1:0,0)}}}
  if(screen==='intro'){menuT-=dt;if(menuT<=0)newGame()}
- if(screen==='game'&&G){if(!overlay)menuT=Math.max(0,menuT-dt);if(G.swingT>0)G.swingT-=dt;if(G.resultT>0)G.resultT-=dt;if(G.fallT>0)G.fallT-=dt;
+ if(msgT>0)msgT-=dt;
+ if(screen==='game'&&G&&!overlay){if(G.swingT>0)G.swingT-=dt;if(G.resultT>0)G.resultT-=dt;if(G.fallT>0)G.fallT-=dt;
   if(G.phase==='field'&&G.field){G.field.t+=dt;if(G.field.t>=G.field.dur)finishField()}
   if(G.phase==='walk'){G.walk+=dt/1.1;if(G.walk>=1){G.phase='wait';if(!humanPit())cpuPitchSoon()}}
   if(G.phase==='windup'){G.t+=dt;if(G.t>=0.55){G.phase='pitch';beep(660,.06)}}
   if(G.phase==='pitch'&&G.ball){G.ball.t+=dt/G.ball.dur;cpuSwingCheck();
    if(G.ball&&G.ball.t>=1.08)resolvePitch('take')}}}
 function draw(){buttons=[];x.clearRect(0,0,844,390);
- ({credit:drawCredit,mode:drawMode,league:drawLeague,team:drawTeam,pitcher:drawPitcher,intro:drawIntro,game:drawGame,result:drawResult,standings:drawStandings}[screen]||drawCredit)()}
+ ({credit:drawCredit,mode:drawMode,league:drawLeague,team:drawTeam,pitcher:drawPitcher,intro:drawIntro,game:drawGame,result:drawResult,standings:drawStandings}[screen]||drawCredit)();if(msgT>0&&msg){rect(222,8,400,36,'rgba(120,0,0,.94)');x.strokeStyle='#ffe600';x.strokeRect(223,9,398,34);txt(msg,422,27,16,'#fff')}}
 function loop(ts){let dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;update(dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 function pos(e){let r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return{x:(p.clientX-r.left)/r.width*844,y:(p.clientY-r.top)/r.height*390}}
-cv.addEventListener('pointermove',e=>{let p=pos(e);cursor=p});
-cv.addEventListener('pointerdown',e=>{let p=pos(e);cursor=p;
- for(let i=buttons.length-1;i>=0;i--){let b=buttons[i];if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){b.fn(p.x,p.y);return}}});
+cv.addEventListener('pointermove',e=>{let p=pos(e),c=e.pointerType==='touch'?{x:p.x,y:p.y-46}:p;if(c.x>=320&&c.x<=524&&c.y>=176&&c.y<=368)cursor=c});
+cv.addEventListener('pointerdown',e=>{let p=pos(e);
+ for(let i=buttons.length-1;i>=0;i--){let b=buttons[i];if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){b.fn(p.x,p.y);return}}
+ let c=e.pointerType==='touch'?{x:p.x,y:p.y-46}:p;if(c.x>=320&&c.x<=524&&c.y>=176&&c.y<=368)cursor=c});
 addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();if(screen==='credit')startFlow(1);else doSwing(false)}
  if(e.key.startsWith('Arrow')){cursor.x+=e.key==='ArrowRight'?18:e.key==='ArrowLeft'?-18:0;cursor.y+=e.key==='ArrowDown'?14:e.key==='ArrowUp'?-14:0}});
 window.__yakyu={get screen(){return screen},get G(){return G},get credits(){return credits},startFlow,pickTeam,pickPitcher,newGame,throwPitch,doSwing,
- hitResult,outResult,get overlay(){return overlay},setOverlay:v=>overlay=v,forceDead:()=>{if(G.ball)G.ball.dead=true},setMode:i=>{modeIdx=i;screen='league'},setLeague:l=>pickLeague(l),advanceTourney,get T(){return T},teams:TEAMS};
+ hitResult,outResult,advance,resolvePitch,checkWalkOff,get cursor(){return cursor},setCursor:(x,y)=>cursor={x,y},get overlay(){return overlay},setOverlay:v=>overlay=v,forceDead:()=>{if(G.ball)G.ball.dead=true},setMode:i=>{modeIdx=i;screen='league'},setLeague:l=>pickLeague(l),advanceTourney,get T(){return T},teams:TEAMS};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
