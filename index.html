@@ -15,16 +15,29 @@ function faceImg(name){let im=FACES[name];return im&&im.complete&&im.naturalWidt
 function sprite(teamId,pose){let im=SPRITES[teamId+'_'+pose];return im&&im.complete&&im.naturalWidth?im:null}
 function drawSprite(im,cx,footY,height){if(!im)return false;let w=im.naturalWidth/im.naturalHeight*height;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(cx,footY+3,w*.34,Math.max(3,height*.035),0,0,7);x.fill();x.drawImage(im,cx-w/2,footY-height,w,height);return true}
 const cv=document.getElementById('cv'),x=cv.getContext('2d');const W=844,H=390;
+const STADIUMS=['巨蛋球場','甲子園風球場','海濱球場'];
 const TEAMS=[
-{id:'seibu',name:'西武獅',short:'西武',color:'#1e6fd9',dark:'#0d3f86',lineup:[['辻發彥',72,55,82],['平野謙',70,48,86],['秋山幸二',88,96,88],['清原和博',84,98,55],['迪斯多蘭',86,97,60],['石毛宏典',76,70,72],['田邊德雄',74,66,70],['伊東勤',72,58,62],['安部理',68,52,78]],pitchers:[['郭泰源',152,88,86],['工藤公康',146,92,88],['渡邊久信',144,84,90]]},
-{id:'giants',name:'讀賣巨人',short:'巨人',color:'#f47b20',dark:'#7a3405',lineup:[['緒方耕一',74,55,88],['川相昌弘',72,45,76],['原辰德',85,88,60],['呂明賜',78,90,58],['岡崎郁',76,68,70],['駒田德廣',78,76,55],['村田真一',72,62,58],['篠塚和典',80,60,66],['吉村禎章',79,72,74]],pitchers:[['齋藤雅樹',145,90,92],['槙原寬己',148,86,84],['桑田真澄',144,88,90]]},
-{id:'hiroshima',name:'廣島鯉魚',short:'廣島',color:'#d92323',dark:'#7d0d0d',lineup:[['野村謙二郎',82,58,92],['正田耕三',84,52,80],['前田智德',86,80,78],['山本浩二',80,86,62],['江藤智',78,88,60],['高橋慶彥',76,66,74],['達川光男',70,58,55],['小早川毅彥',75,70,68],['西山秀二',71,60,60]],pitchers:[['川口和久',144,88,90],['佐佐岡真司',147,84,86],['北別府學',142,86,94]]},
-{id:'kintetsu',name:'近鐵野牛',short:'近鐵',color:'#7b2d8b',dark:'#43154e',lineup:[['大石大二郎',76,50,90],['新井宏昌',78,58,80],['羽田耕一',74,66,72],['布萊恩',82,95,58],['石井浩郎',80,84,66],['村上隆行',76,74,64],['梨田昌孝',72,62,58],['吉田剛',73,60,76],['水口榮二',75,55,82]],pitchers:[['野茂英雄',150,94,82],['阿波野秀幸',145,86,88],['小野和幸',143,82,90]]}];
-let screen='title',mode='pvc',selTeam=0,oppTeam=1,muted=localStorage.getItem('yakyu_mute')==='1',audio=null;
+{id:'seibu',name:'西武獅',short:'西武',color:'#1e6fd9',dark:'#0d3f86',lineup:[['辻發彥',72,55,82],['平野謙',70,48,86],['秋山幸二',88,96,88],['清原和博',84,98,55],['迪斯多蘭',86,97,60],['石毛宏典',76,70,72],['田邊德雄',74,66,70],['伊東勤',72,58,62],['安部理',68,52,78]],bench:[['大久保博元',74,80,52],['垣內哲也',72,74,66],['鈴木健',73,72,64]],pitchers:[['郭泰源★',152,88,86],['工藤公康',146,92,88],['渡邊久信',144,84,90],['渡邊智男',143,85,88],['鹿取義隆',142,84,86]]},
+{id:'giants',name:'讀賣巨人',short:'巨人',color:'#f47b20',dark:'#7a3405',lineup:[['緒方耕一',74,55,88],['川相昌弘',72,45,76],['原辰德',85,88,60],['呂明賜★',78,90,58],['岡崎郁',76,68,70],['駒田德廣',78,76,55],['村田真一',72,62,58],['篠塚和典',80,60,66],['吉村禎章',79,72,74]],bench:[['仁村薰',73,70,70],['中畑清',72,66,58],['河埜和正',74,60,74]],pitchers:[['齋藤雅樹',145,90,92],['槙原寬己',148,86,84],['桑田真澄',144,88,90],['宮本和知',143,85,88],['木田優夫',146,82,84]]},
+{id:'hiroshima',name:'廣島鯉魚',short:'廣島',color:'#d92323',dark:'#7d0d0d',lineup:[['野村謙二郎',82,58,92],['正田耕三',84,52,80],['前田智德',86,80,78],['山本浩二',80,86,62],['江藤智',78,88,60],['高橋慶彥',76,66,74],['達川光男',70,58,55],['小早川毅彥',75,70,68],['西山秀二',71,60,60]],bench:[['山崎隆造',76,68,72],['町田公二郎',74,78,60],['淺井樹',72,64,76]],pitchers:[['川口和久',144,88,90],['佐佐岡真司',147,84,86],['北別府學',142,86,94],['大野豐',141,88,90],['津田恆美',148,86,82]]},
+{id:'kintetsu',name:'近鐵野牛',short:'近鐵',color:'#7b2d8b',dark:'#43154e',lineup:[['大石大二郎',76,50,90],['新井宏昌',78,58,80],['羽田耕一',74,66,72],['布萊恩',82,95,58],['石井浩郎',80,84,66],['村上隆行',76,74,64],['梨田昌孝',72,62,58],['吉田剛',73,60,76],['水口榮二',75,55,82]],bench:[['金村義明',75,72,68],['光山英和',71,62,60],['淡口憲治',73,66,70]],pitchers:[['野茂英雄',150,94,82],['阿波野秀幸',145,86,88],['小野和幸',143,82,90],['吉井理人',145,85,86],['赤堀元之',144,86,88]]},
+{id:'chunichi',name:'中日龍',short:'中日',color:'#2456c8',dark:'#122f73',lineup:[['彥野利勝',76,58,84],['種田仁',74,62,72],['立浪和義',84,72,78],['落合博滿',90,95,58],['宇野勝',78,84,64],['大島康德',77,76,60],['中村武志',73,68,58],['音重鎮',72,60,80],['仁村徹',74,64,76]],bench:[['陳大豐★',80,92,55],['上川誠二',72,60,74],['平田良介',71,58,78]],pitchers:[['郭源治★',148,90,88],['今中慎二',146,86,86],['山本昌',144,88,92],['牛島和彥',145,85,86],['鹿島忠',142,84,88]]},
+{id:'yakult',name:'養樂多燕子',short:'養樂多',color:'#0a7a5c',dark:'#064a38',lineup:[['飯田哲也',78,55,92],['荒井幸雄',74,58,80],['池山隆寬',80,84,72],['廣澤克己',82,86,64],['杉浦享',78,80,60],['秦真司',76,74,62],['古田敦也',84,70,66],['土橋勝征',75,62,78],['內藤尚行',73,60,76]],bench:[['八重樫幸雄',72,64,56],['杉村繁',73,66,68],['嶋田哲也',71,58,72]],pitchers:[['岡林洋一',144,86,88],['西村龍次',145,85,86],['川崎憲次郎',147,84,84],['高津臣吾',143,88,90],['伊東昭光',144,84,86]]},
+{id:'taiyo',name:'橫濱大洋鯨',short:'大洋',color:'#37a6d9',dark:'#1a5f86',lineup:[['石井琢朗',80,52,94],['屋鋪要',76,50,90],['高木豐',82,64,84],['進藤達哉',78,76,66],['谷繁元信',76,72,58],['阪口慶三',74,68,70],['中根仁',75,70,74],['市川和正',72,58,60],['友利結',73,62,78]],bench:[['田代富雄',79,99,45],['二村忠美',78,97,50],['松原誠',74,72,62]],pitchers:[['齊藤明雄',143,86,90],['遠藤一彥',144,84,88],['野村弘樹',145,85,86],['佐佐木主浩',152,92,84],['盛田幸妃',147,86,84]]},
+{id:'hanshin',name:'阪神虎',short:'阪神',color:'#e8b400',dark:'#7a5c00',lineup:[['龜山努',76,52,92],['和田豐',78,50,80],['岡田彰布',82,82,62],['八木裕',80,86,58],['真弓明信',80,78,72],['新庄剛志',78,80,88],['關川浩一',75,66,80],['木戶克彥',72,62,60],['平田勝男',74,58,74]],bench:[['北村照文',73,68,66],['大野久',74,64,76],['嶋田宗彥',71,60,58]],pitchers:[['仲田幸司',144,85,88],['湯舟敏郎',143,84,86],['葛西稔',145,84,84],['田村勤',142,86,88],['猪俣隆',143,83,86]]},
+{id:'orix',name:'歐力士藍浪',short:'歐力士',color:'#123a8f',dark:'#0a2154',lineup:[['田口壯',78,54,90],['本西厚博',76,58,88],['松永浩美',80,74,80],['布馬',84,96,52],['藤井康雄',80,86,60],['石嶺和彥',78,82,64],['福良淳一',76,62,76],['中嶋聰',75,66,62],['佐藤和弘',74,60,78]],bench:[['山沖之彥',73,66,70],['簑田浩二',74,62,82],['高橋智',76,74,64]],pitchers:[['星野伸之',143,90,90],['佐藤義則',144,85,88],['小川博文',145,84,84],['高山郁夫',142,85,86],['濱名千廣',144,83,84]]},
+{id:'nipponham',name:'日本火腿鬥士',short:'火腿',color:'#c8102e',dark:'#6e0819',lineup:[['廣瀨哲朗',76,52,88],['田中幸雄',80,66,78],['片岡篤史',79,84,64],['冬希爾',82,92,56],['柏原純一',77,78,58],['白井一幸',75,64,74],['中島輝士',76,70,66],['島田誠',74,58,82],['高代延博',73,52,80]],bench:[['大宮龍男',72,66,56],['津末英明',73,62,70],['橋上秀樹',72,60,72]],pitchers:[['西崎幸廣',146,88,88],['柴田保光',144,85,88],['酒井光次郎',145,84,86],['島崎毅',147,84,82],['佐藤誠一',143,83,86]]},
+{id:'daiei',name:'福岡大榮鷹',short:'大榮',color:'#f2c200',dark:'#8a6d00',lineup:[['佐佐木誠',78,56,90],['岸川勝也',75,62,78],['山本和範',79,80,70],['門田博光',82,94,46],['藤本博史',76,72,62],['吉永幸一郎',77,76,64],['湯上谷竑志',75,64,76],['內之倉隆志',74,66,68],['井口忠仁',73,58,80]],bench:[['橫田久則',72,64,66],['增本宏',73,60,74],['香川伸行',74,70,54]],pitchers:[['村田兆治',148,86,84],['若田部健一',146,85,86],['斉藤貢',143,84,88],['池田親興',144,84,86],['吉田豐彥',142,85,88]]},
+{id:'lotte',name:'千葉羅德獵戶星',short:'羅德',color:'#333333',dark:'#111111',lineup:[['西村德文',78,50,92],['堀幸一',77,58,84],['初芝清',79,80,66],['橫田真之',76,78,60],['帕克',80,90,58],['阪本敏三',74,62,76],['定岡智秋',73,60,72],['高澤秀昭',75,66,78],['平井光親',72,54,82]],bench:[['園川一美',72,58,70],['成本年秀',73,62,68],['南渕時高',71,56,76]],pitchers:[['莊勝雄★',145,88,90],['小宮山悟',143,90,92],['伊良部秀輝',152,88,80],['河本育之',144,84,86],['青柳進',142,83,86]]}];
+let screen='title',mode='pvc',gameType='quick',selTeam=0,oppTeam=1,selInnings=3,stadium=0,pickSide='sel',tour=null,stats=JSON.parse(localStorage.getItem('yakyu_stats')||'{"w":0,"l":0,"hr":0,"champ":0}'),muted=localStorage.getItem('yakyu_mute')==='1',audio=null;
 let G=null,msg='',msgT=0,cursor={x:422,y:300},keys={},buttons=[];
 function beep(f,d=.08,type='square',v=.12){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
 function crowd(){beep(520,.25,'sawtooth',.05);setTimeout(()=>beep(660,.3,'sawtooth',.05),90)}
-function newGame(){G={inning:1,top:true,outs:0,balls:0,strikes:0,bases:[0,0,0],score:[0,0],hits:[0,0],order:[0,0],pitcher:[0,0],pitches:[0,0],phase:'wait',t:0,ball:null,pitchType:'速球',result:'',resultT:0,swingT:0,field:null,over:false,today:[Array.from({length:9},()=>[]),Array.from({length:9},()=>[])]};startAtBat()}
+function newGame(){G={inning:1,top:true,outs:0,balls:0,strikes:0,bases:[0,0,0],score:[0,0],hits:[0,0],hr:[0,0],order:[0,0],pitcher:[0,0],pitches:[0,0],phase:'wait',t:0,ball:null,pitchType:'速球',result:'',resultT:0,swingT:0,field:null,over:false,maxInning:selInnings,lineups:[TEAMS[oppTeam].lineup.map(a=>a.slice()),TEAMS[selTeam].lineup.map(a=>a.slice())],bench:[TEAMS[oppTeam].bench.map(a=>a.slice()),TEAMS[selTeam].bench.map(a=>a.slice())],today:[Array.from({length:9},()=>[]),Array.from({length:9},()=>[])]};startAtBat()}
+function tourLadder(){return TEAMS.map((t,i)=>i).filter(i=>i!==selTeam).sort((a,b)=>teamPower(a)-teamPower(b))}
+function teamPower(i){let t=TEAMS[i];return t.lineup.reduce((s,b)=>s+b[1]+b[2],0)/9+t.pitchers[0][1]}
+function saveTour(){if(tour)localStorage.setItem('yakyu_tour',JSON.stringify(tour));else localStorage.removeItem('yakyu_tour')}
+function saveStats(){localStorage.setItem('yakyu_stats',JSON.stringify(stats))}
 function battingTeam(){return G.top?oppTeam:selTeam}
 function isPlayerBatting(){return !G.top}
 function battingHuman(){return mode==='pvp'||isPlayerBatting()}
@@ -32,7 +45,7 @@ function pitchingHuman(){return mode==='pvp'||!isPlayerBatting()}
 function batLabel(){return mode==='pvp'?(G.top?'2P':'1P'):'你'}
 function pitLabel(){return mode==='pvp'?(G.top?'1P':'2P'):'你'}
 function turnPrompt(){return mode==='pvp'?`${pitLabel()}投球！${batLabel()}準備打擊`:(isPlayerBatting()?'你的打擊！移動游標，按揮棒':'你的投球！選球種，點好球帶位置')}
-function curBatter(){let t=TEAMS[battingTeam()];return t.lineup[G.order[G.top?0:1]%9]}
+function curBatter(){let side=G.top?0:1;return G.lineups[side][G.order[side]%9]}
 function curPitcher(){let idx=G.top?0:1;let t=TEAMS[G.top?selTeam:oppTeam];return t.pitchers[G.pitcher[idx]]}
 function recordToday(label){let side=G.top?0:1,a=G.today[side][G.order[side]%9];a.push(label);if(a.length>4)a.shift()}
 function batterStats(bat){return{avg:(0.185+bat[1]*0.00115).toFixed(3).replace(/^0/,''),hr:Math.max(1,Math.round((bat[2]-42)*0.58))}}
@@ -49,14 +62,17 @@ function showResult(s){G.result=s;G.resultT=Date.now()}
 function hitBall(power){let basesHit=power>1.02?4:power>.88?3:power>.68?2:power>.42?1:0;beep(900,.12,'square',.18);crowd();
  recordToday(basesHit===0?'凡打':basesHit===4?'本壘打':'安打');if(basesHit===0){showResult('OUT');outPlay('擊出滾地球，出局！');return}
  showResult(basesHit===4?'HOME RUN!':basesHit===3?'三壘安打！':basesHit===2?'二壘安打！':'安打！');
- G.hits[G.top?0:1]++;let runs=0;let nb=[0,0,0];
+ G.hits[G.top?0:1]++;if(basesHit===4)G.hr[G.top?0:1]++;let runs=0;let nb=[0,0,0];
  for(let i=2;i>=0;i--){if(G.bases[i]){let dest=i+basesHit;if(dest>=3)runs++;else nb[dest]=1}}
  if(basesHit>=4)runs++;else nb[basesHit-1]=1;G.bases=nb;G.score[G.top?0:1]+=runs;msg=(basesHit===4?'全壘打！':'安打！')+(runs?` 得 ${runs} 分`:'');
  G.phase='field';G.field={t:0,basesHit};setTimeout(nextBatter,1800)}
 function outPlay(s){G.outs++;msg=s;G.phase='wait';setTimeout(()=>{if(G.outs>=3)changeSide();else nextBatter()},1300)}
 function nextBatter(){G.order[G.top?0:1]++;startAtBat()}
-function changeSide(){if(!G.top){if(G.inning>=3){endGame();return}G.inning++}G.top=!G.top;G.outs=0;G.bases=[0,0,0];msg=(mode==='pvp'?'攻守交換！':'')+(G.top?`${G.inning}局上`:`${G.inning}局下`)+(mode==='pvp'?` ${batLabel()}打擊・${pitLabel()}投球`:'');setTimeout(startAtBat,900)}
-function endGame(){G.over=true;screen='over';crowd()}
+function changeSide(){if(Math.abs(G.score[0]-G.score[1])>=10&&G.inning>=3){msg='10分差提前結束！';endGame();return}if(!G.top){if(G.inning>=G.maxInning){if(G.score[0]===G.score[1]){G.maxInning++;msg='平手延長賽！'}else{endGame();return}}G.inning++}G.top=!G.top;G.outs=0;G.bases=[0,0,0];msg=(mode==='pvp'?'攻守交換！':'')+(G.top?`${G.inning}局上`:`${G.inning}局下`)+(mode==='pvp'?` ${batLabel()}打擊・${pitLabel()}投球`:'');setTimeout(startAtBat,900)}
+function endGame(){if(G.over)return;G.over=true;screen='over';crowd();
+ if(mode==='pvc'){let win=G.score[1]>G.score[0];stats[win?'w':'l']++;stats.hr+=G.hr[1];
+  if(gameType==='tour'&&tour){if(win){tour.wins++;tour.idx++;if(tour.idx>=tour.ladder.length){stats.champ++;tour.champion=true;localStorage.removeItem('yakyu_tour')}else saveTour()}else saveTour()}
+  saveStats()}}
 function aiAtBatResolve(){let b=G.ball;let bat=curBatter();let inZone=b.tx>375&&b.tx<470&&b.ty>245&&b.ty<350;let swingChance=inZone?.78:.28;
  if(Math.random()>swingChance){if(inZone)strikeAI('好球！');else ballCall();return}
  G.swingT=Date.now();let quality=(bat[1]+bat[2])/200 - (curPitcher()[2]/130) + Math.random()*.55;
@@ -76,26 +92,40 @@ function rr(x0,y0,w,h,r){x.beginPath();x.roundRect(x0,y0,w,h,r)}
 function btn(id,x0,y0,w,h,label,fill,fg='#fff',fs=17){buttons.push({id,x:x0,y:y0,w,h});x.fillStyle=fill;rr(x0,y0,w,h,10);x.fill();x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;x.stroke();x.fillStyle=fg;x.font=`800 ${fs}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.fillText(label,x0+w/2,y0+h/2)}
 function draw(){buttons=[];x.clearRect(0,0,W,H);if(screen==='title')drawTitle();else if(screen==='over')drawOver();else drawGame()}
 function drawTitle(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#79b7e8');g.addColorStop(.55,'#2e8b57');g.addColorStop(1,'#17603a');x.fillStyle=g;x.fillRect(0,0,W,H);
- // stadium
  x.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<70;i++)x.fillRect((i*53)%W,18+(i*29)%70,5,5);
- x.fillStyle='#8a5a2b';x.beginPath();x.ellipse(422,405,360,150,0,Math.PI,0);x.fill();x.fillStyle='#2f9e44';x.beginPath();x.ellipse(422,405,330,132,0,Math.PI,0);x.fill();
- x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#123a6d';x.lineWidth=8;x.font='900 54px system-ui';x.strokeText('懷舊職棒街機',422,62);x.fillText('懷舊職棒街機',422,62);
- x.font='800 18px system-ui';x.fillStyle='#ffd84d';x.fillText('1991 像素投打對決・3局制・第一期',422,94);
- x.font='800 16px system-ui';x.fillStyle='#fff';x.fillText(mode==='pvp'?'1P 選擇球隊':'選擇你的球隊',150,128);x.fillText(mode==='pvp'?'2P 選擇球隊':'選擇對手',694,128);
- TEAMS.forEach((t,i)=>{btn('team'+i,42,145+i*48,216,40,(selTeam===i?'▶ ':'')+t.name,t.color,'#fff',18);btn('opp'+i,586,145+i*48,216,40,(oppTeam===i?'▶ ':'')+t.name,t.color,'#fff',18)});
- btn('modepvc',292,108,124,36,'玩家對電腦',mode==='pvc'?'#e63946':'rgba(18,58,109,.92)','#fff',16);btn('modepvp',428,108,124,36,'玩家對玩家',mode==='pvp'?'#e63946':'rgba(18,58,109,.92)','#fff',16);
- x.fillStyle='rgba(0,0,0,.45)';rr(282,152,280,140,16);x.fill();x.fillStyle='#fff';x.font='800 19px system-ui';x.fillText(`${TEAMS[selTeam].short}  VS  ${TEAMS[oppTeam].short}`,422,180);x.font='15px system-ui';x.fillText((mode==='pvp'?'1P投手 ':'先發投手 ')+TEAMS[selTeam].pitchers[0][0],422,206);x.fillText((mode==='pvp'?'2P投手 ':'對手投手 ')+TEAMS[oppTeam].pitchers[0][0],422,230);x.fillText(mode==='pvp'?'雙人同機・攻守交換輪流操作':'打擊：游標＋揮棒時機',422,254);x.fillText(mode==='pvp'?'投手選球種點位置，打者揮棒':'投球：選球種點位置',422,276);
- btn('start',322,308,200,54,'開始比賽','#e63946','#fff',24);btn('mute',756,14,74,34,muted?'靜音':'音效','#123a6d','#fff',14)}
+ x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#123a6d';x.lineWidth=8;x.font='900 44px system-ui';x.strokeText('懷舊職棒街機',422,48);x.fillText('懷舊職棒街機',422,48);
+ x.font='800 16px system-ui';x.fillStyle='#ffd84d';x.fillText('1991・12球團204人・第二期',422,72);
+ btn('typequick',232,82,150,34,'快速對戰',gameType==='quick'?'#e63946':'rgba(18,58,109,.92)','#fff',16);
+ btn('typetour',390,82,190,34,'12球團對抗賽',gameType==='tour'?'#e63946':'rgba(18,58,109,.92)','#fff',16);
+ btn('modepvc',588,82,118,34,'玩家對電腦',mode==='pvc'?'#e63946':'rgba(18,58,109,.92)','#fff',14);
+ btn('modepvp',712,82,118,34,'玩家對玩家',mode==='pvp'?'#e63946':'rgba(18,58,109,.92)','#fff',14);
+ btn('pickside',14,82,128,34,gameType==='tour'?'選你的球隊':(pickSide==='sel'?(mode==='pvp'?'選1P球隊':'選你的球隊'):(mode==='pvp'?'選2P球隊':'選對手')),'rgba(0,0,0,.55)','#ffd84d',15);
+ // 12 teams grid 6x2
+ TEAMS.forEach((t,i)=>{let gx=42+(i%6)*128,gy=126+Math.floor(i/6)*46;
+  btn('team'+i,gx,gy,120,40,(selTeam===i?'▶':oppTeam===i?'◆':'')+t.name,t.color,'#fff',15)});
+ let saved=null;try{saved=JSON.parse(localStorage.getItem('yakyu_tour')||'null')}catch(e){}
+ let tourInfo='';
+ if(gameType==='tour'){let lad=tourLadder();let idx=(tour&&tour.sel===selTeam)?tour.idx:0;tourInfo=`對抗賽 ${idx}/11勝・下一戰 ${TEAMS[lad[Math.min(idx,10)]].name}（難度漸高）`}
+ x.fillStyle='rgba(0,0,0,.5)';rr(142,222,560,74,14);x.fill();x.fillStyle='#fff';x.font='800 19px system-ui';
+ x.fillText(gameType==='tour'?tourInfo:`${TEAMS[selTeam].short}  VS  ${TEAMS[oppTeam].short}`,422,246);
+ x.font='14px system-ui';
+ x.fillText(`先發 ${TEAMS[selTeam].pitchers[0][0]} vs ${TEAMS[oppTeam].pitchers[0][0]}・板凳 ${TEAMS[selTeam].bench.map(b=>b[0]).join('、')}`,422,268);
+ x.fillText(`戰績 ${stats.w}勝${stats.l}敗・全壘打${stats.hr}・日本一${stats.champ}次・★台灣選手`,422,288);
+ [3,6,9].forEach((n,i)=>btn('inn'+n,142+i*74,306,66,36,n+'局',selInnings===n?'#e63946':'rgba(18,58,109,.92)','#fff',16));
+ STADIUMS.forEach((n,i)=>btn('stad'+i,372+i*104,306,96,36,n,stadium===i?'#e63946':'rgba(18,58,109,.92)','#fff',13));
+ btn('start',692,300,140,48,gameType==='tour'?'出發征戰':'開始比賽','#e63946','#fff',20);
+ if(saved&&gameType==='tour')btn('tourcont',692,352,140,32,`繼續對抗賽 ${saved.idx}/11`,'#123a6d','#ffd84d',14);
+ btn('mute',756,14,74,34,muted?'靜音':'音效','#123a6d','#fff',14)}
 function drawFieldBase(){
  // night sky + pixel stands (original arcade look)
- let g=x.createLinearGradient(0,0,0,130);g.addColorStop(0,'#0a1e5e');g.addColorStop(1,'#1c4fa0');x.fillStyle=g;x.fillRect(0,0,W,130);
+ let sky=[['#0a1e5e','#1c4fa0'],['#2a1a4e','#6a3fa0'],['#0a4e5e','#1c8fa0']][stadium];let g=x.createLinearGradient(0,0,0,130);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);x.fillStyle=g;x.fillRect(0,0,W,130);
  x.fillStyle='#fff';for(let i=0;i<26;i++)x.fillRect((i*97)%W,6+(i*37)%34,3,3);
  x.fillStyle='#5b4a3a';x.fillRect(0,58,W,66);
  const crowdCols=['#d8c8a8','#a88f6a','#7a6a55','#c4b090','#8f7a5e','#e8dcc0','#6a5a48'];
  for(let r=0;r<9;r++)for(let i=0;i<140;i++){let px=(i*6+((r*37+i*13)%5))%W,py=62+r*7+((i*29+r*11)%3);x.fillStyle=crowdCols[(i*7+r*3)%7];x.fillRect(px,py,4,4)}
  x.fillStyle='#123a6d';x.fillRect(0,122,W,16);x.fillStyle='#ffd84d';for(let i=0;i<28;i++)x.fillRect(8+i*30,128,14,4);
  // grass with mowing stripes
- g=x.createLinearGradient(0,138,0,H);g.addColorStop(0,'#2fae4e');g.addColorStop(1,'#177a34');x.fillStyle=g;x.fillRect(0,138,W,H-138);
+ g=x.createLinearGradient(0,138,0,H);g.addColorStop(0,['#2fae4e','#3aa832','#1e9e7a'][stadium]);g.addColorStop(1,['#177a34','#1e6e24','#0f6e54'][stadium]);x.fillStyle=g;x.fillRect(0,138,W,H-138);
  x.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<8;i+=2)x.fillRect(i*106,138,106,H-138);
  // infield dirt + grass diamond
  x.fillStyle='#b5793c';x.beginPath();x.ellipse(422,252,300,72,0,0,7);x.fill();
@@ -202,6 +232,8 @@ function drawGame(){drawFieldBase();let batTeam=TEAMS[battingTeam()],pitTeam=TEA
  if(battingHuman()){btn('bunt',712,246,58,34,'短打','rgba(18,58,109,.92)','#fff',16);btn('steal',774,246,58,34,'盜壘','rgba(18,58,109,.92)','#fff',16);btn('swing',712,286,120,66,mode==='pvp'?batLabel()+'揮棒':'揮棒','#e63946','#fff',mode==='pvp'?24:30)}
  if(pitchingHuman()&&G.phase==='wait'){['速球','曲球','滑球','指叉'].forEach((t,i)=>btn('pitch'+t,252+i*86,326,80,46,t,G.pitchType===t?'#e63946':'rgba(18,58,109,.94)','#fff',18));
   x.fillStyle='rgba(0,0,0,.6)';rr(262,292,320,28,14);x.fill();x.fillStyle='#fff';x.font='800 14px system-ui';x.textAlign='center';x.fillText(mode==='pvp'?`${pitLabel()}選球種後，點好球帶投球`:'選球種後，點好球帶投球',422,306)}
+ if(G.phase==='wait'&&battingHuman()&&G.bench[G.top?0:1].length)btn('pinch',10,276,86,30,'代打 '+G.bench[G.top?0:1][0][0],'rgba(230,57,70,.92)','#fff',13);
+ if(G.phase==='wait'&&pitchingHuman())btn('relief',104,276,110,30,'換投 '+TEAMS[G.top?selTeam:oppTeam].pitchers[(G.pitcher[G.top?0:1]+1)%5][0],'rgba(230,57,70,.92)','#fff',13);
  btn('quit',10,312,70,30,'回選單','rgba(18,58,109,.88)','#fff',14);btn('mute',86,312,70,30,muted?'靜音':'音效','rgba(18,58,109,.88)','#fff',14)}
 function lampRow(label,n,total,color,lx,ly){x.fillStyle='#fff';x.font='900 15px system-ui';x.textAlign='left';x.fillText(label,lx,ly+5);
  for(let i=0;i<total;i++){x.fillStyle=i<n?color:'rgba(255,255,255,.22)';x.beginPath();x.arc(lx+24+i*19,ly,7,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=1;x.stroke()}}
@@ -261,8 +293,10 @@ function drawHUD(batTeam,pitTeam){
   x.fillStyle=hit?'#7a1f1f':'#0f5f6e';rr(tx,ty,96,36,5);x.fill();x.strokeStyle=hit?'#ffd84d':'#57d0c8';x.lineWidth=2;x.stroke();
   x.fillStyle='#fff';x.font='900 20px system-ui';x.fillText(t,tx+48,ty+26)});
  // message pill bottom-left, small
- if(msg){x.fillStyle='rgba(0,0,0,.62)';rr(12,352,330,30,15);x.fill();x.fillStyle='#fff';x.font='800 15px system-ui';x.textAlign='center';x.fillText(msg,177,372)}}
-function drawOver(){drawFieldBase();x.fillStyle='rgba(5,25,48,.86)';rr(172,62,500,250,20);x.fill();x.textAlign='center';x.fillStyle='#ffd84d';x.font='900 42px system-ui';x.fillText('比賽結束',422,118);x.fillStyle='#fff';x.font='900 34px system-ui';x.fillText(`${TEAMS[oppTeam].short} ${G.score[0]} - ${G.score[1]} ${TEAMS[selTeam].short}`,422,172);x.font='800 24px system-ui';x.fillText(G.score[1]===G.score[0]?'平手':(mode==='pvp'?(G.score[1]>G.score[0]?'1P 獲勝！':'2P 獲勝！'):(G.score[1]>G.score[0]?'你贏了！':'對手獲勝')),422,218);btn('again',322,246,200,50,'再來一場','#e63946','#fff',22)}
+ if(msg){x.fillStyle='rgba(0,0,0,.62)';rr(12,352,238,30,15);x.fill();x.fillStyle='#fff';x.font='800 13px system-ui';x.textAlign='center';x.fillText(msg,131,372)}}
+function drawOver(){drawFieldBase();x.fillStyle='rgba(5,25,48,.86)';rr(172,62,500,250,20);x.fill();x.textAlign='center';x.fillStyle='#ffd84d';x.font='900 42px system-ui';x.fillText('比賽結束',422,118);x.fillStyle='#fff';x.font='900 34px system-ui';x.fillText(`${TEAMS[oppTeam].short} ${G.score[0]} - ${G.score[1]} ${TEAMS[selTeam].short}`,422,172);x.font='800 24px system-ui';x.fillText(G.score[1]===G.score[0]?'平手':(mode==='pvp'?(G.score[1]>G.score[0]?'1P 獲勝！':'2P 獲勝！'):(G.score[1]>G.score[0]?'你贏了！':'對手獲勝')),422,218);if(gameType==='tour'&&tour){x.font='800 19px system-ui';x.fillStyle='#ffd84d';x.fillText(tour.champion?'🏆 日本一達成！12球團制霸':`對抗賽 ${tour.idx}/11勝`+(G.score[1]>G.score[0]?'・晉級下一戰':'・敗北可再挑戰'),422,240);
+ btn('again',222,252,190,46,tour.champion?'回選單':'下一戰','#e63946','#fff',20);btn('quit2',432,252,190,46,'回選單','#123a6d','#fff',20)}
+ else btn('again',322,246,200,50,'再來一場','#e63946','#fff',22)}
 function pos(e){let r=cv.getBoundingClientRect();let cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return{x:(cx-r.left)/r.width*W,y:(cy-r.top)/r.height*H}}
 cv.addEventListener('pointermove',e=>{let p=pos(e);cursor.x=p.x;cursor.y=p.y});
 cv.addEventListener('pointerdown',e=>{let p=pos(e);cursor.x=p.x;cursor.y=p.y;beep(440,.03,'square',.03);
@@ -270,16 +304,28 @@ cv.addEventListener('pointerdown',e=>{let p=pos(e);cursor.x=p.x;cursor.y=p.y;bee
  if(screen==='game'&&G&&pitchingHuman()&&G.phase==='wait'&&p.x>340&&p.x<505&&p.y>215&&p.y<375){if(walkK()<1){msg='打者進場中…'}else throwPitch(p.x,p.y)}});
 function handle(id){if(id==='mute'){muted=!muted;localStorage.setItem('yakyu_mute',muted?'1':'0');return}
  if(id==='modepvc'){mode='pvc';return}if(id==='modepvp'){mode='pvp';return}
- if(id.startsWith('team')){selTeam=+id.slice(4);if(oppTeam===selTeam)oppTeam=(selTeam+1)%4;return}
- if(id.startsWith('opp')){oppTeam=+id.slice(3);if(oppTeam===selTeam)selTeam=(oppTeam+1)%4;return}
- if(id==='start'){screen='game';document.getElementById('rotate').classList.add('show');newGame();crowd();return}
+ if(id==='typequick'){gameType='quick';return}if(id==='typetour'){gameType='tour';mode='pvc';selInnings=9;return}
+ if(id==='pickside'){pickSide=pickSide==='sel'?'opp':'sel';return}
+ if(id.startsWith('inn')){selInnings=+id.slice(3);return}
+ if(id.startsWith('stad')){stadium=+id.slice(4);return}
+ if(id.startsWith('team')){let i=+id.slice(4);
+  if(gameType==='tour'||pickSide==='sel'){selTeam=i;if(oppTeam===selTeam)oppTeam=(selTeam+1)%12}
+  else{oppTeam=i;if(oppTeam===selTeam)selTeam=(oppTeam+1)%12}
+  return}
+ if(id==='tourcont'){let sv=null;try{sv=JSON.parse(localStorage.getItem('yakyu_tour')||'null')}catch(e){}
+  if(sv){tour=sv;selTeam=sv.sel;oppTeam=sv.ladder[sv.idx];gameType='tour';mode='pvc';screen='game';document.getElementById('rotate').classList.add('show');newGame();crowd()}return}
+ if(id==='start'){if(gameType==='tour'){mode='pvc';tour={sel:selTeam,ladder:tourLadder(),idx:0,wins:0};oppTeam=tour.ladder[0];saveTour()}
+  screen='game';document.getElementById('rotate').classList.add('show');newGame();crowd();return}
+ if(id==='pinch'&&G&&G.phase==='wait'){let side=G.top?0:1;if(G.bench[side].length){let b=G.bench[side].shift();G.lineups[side][G.order[side]%9]=b;msg='代打 '+b[0]+' 上場！';G.walkStart=Date.now();G.warmed=false;crowd()}return}
+ if(id==='relief'&&G&&G.phase==='wait'){let idx=G.top?0:1;G.pitcher[idx]=(G.pitcher[idx]+1)%5;G.pitches[idx]=0;msg='換投 '+curPitcher()[0]+' 登板！';crowd();return}
  if(id==='swing')swing();if(id==='bunt'){if(battingHuman()&&G.phase==='pitch'){G.ball.swung=true;if(Math.random()<.65){msg='短打推進';recordToday('犧打');showResult('FAIR');if(G.bases[0]&&!G.bases[1])G.bases[1]=1;outPlay('短打成功，跑者推進')}else foul()}}
  if(id==='steal'){if(G.bases[0]&&!G.bases[1]){if(Math.random()<.72){G.bases[0]=0;G.bases[1]=1;msg='盜壘成功！'}else{G.bases[0]=0;outPlay('盜壘被抓到！')}}else msg='目前不能盜壘'}
  if(id.startsWith('pitch'))G.pitchType=id.slice(5);
- if(id==='quit'){screen='title';G=null}if(id==='again'){screen='title'}}
+ if(id==='quit'||id==='quit2'){screen='title';G=null}
+ if(id==='again'){if(gameType==='tour'&&tour&&!tour.champion){oppTeam=tour.ladder[tour.idx];screen='game';newGame();crowd()}else screen='title'}}
 addEventListener('keydown',e=>{keys[e.key]=true;if(e.code==='Space'){e.preventDefault();if(screen==='game')swing()}});
 addEventListener('keyup',e=>keys[e.key]=false);
 document.getElementById('stay').onclick=()=>document.getElementById('rotate').classList.remove('show');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__yakyu={get screen(){return screen},get G(){return G},get mode(){return mode},get msg(){return msg},handle,start:()=>handle('start'),swing,throwPitch,walkK,battingHuman,pitchingHuman};
+window.__yakyu={get screen(){return screen},get G(){return G},get mode(){return mode},get gameType(){return gameType},get tour(){return tour},get selTeam(){return selTeam},get oppTeam(){return oppTeam},TEAMS,stats:()=>stats,get msg(){return msg},handle,start:()=>handle('start'),swing,throwPitch,walkK,battingHuman,pitchingHuman};
 </script></body></html>
