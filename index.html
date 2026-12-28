@@ -76,7 +76,7 @@ function startAtBat(keepWalk){G.balls=0;G.strikes=0;G.phase='wait';G.busy=false;
 function walkK(){if(!G||!G.walkStart)return 1;return Math.min(1,(Date.now()-G.walkStart)/1150)}
 function throwPitch(tx,ty){if(!G||G.busy||G.phase==='windup'||G.phase==='pitch')return;let p=curPitcher();let speed=p[1]+Math.round((Math.random()-.5)*6);let type=G.pitchType;if(battingHuman()&&!pitchingHuman()){type=['速球','曲球','滑球','指叉'][Math.floor(Math.random()*4)];tx=380+Math.random()*84;ty=255+Math.random()*85;if(Math.random()<.22){tx+=Math.random()<.5?-55:55}}
  G.showPhotos=false;G.windup={t:0,dur:.72,tx,ty,type,speed};G.phase='windup';msg=curPitcher()[0]+' 抬腿出手…'}
-function releasePitch(){let w=G.windup;G.ball={x:422,y:158,tx:w.tx,ty:w.ty,t:0,dur:w.type==='速球'?.62:w.type==='指叉'?.78:.88,type:w.type,speed:w.speed,swung:false};G.phase='pitch';G.releaseT=Date.now();G.pitches[G.top?0:1]++;beep(300,.06);if(battingHuman())msg=w.type+' '+w.speed+'km！'+(mode==='pvp'?` ${batLabel()}揮棒！`:'')}
+function releasePitch(){let w=G.windup;G.ball={x:422,y:138,tx:w.tx,ty:w.ty,t:0,dur:w.type==='速球'?.62:w.type==='指叉'?.78:.88,type:w.type,speed:w.speed,swung:false};G.phase='pitch';G.releaseT=Date.now();G.pitches[G.top?0:1]++;beep(300,.06);if(battingHuman())msg=w.type+' '+w.speed+'km！'+(mode==='pvp'?` ${batLabel()}揮棒！`:'')}
 function swing(){if(!G||!battingHuman())return;G.swingT=Date.now();beep(760,.05,'square',.06);if(G.phase!=='pitch'||!G.ball){msg='等投手出手再揮棒！';return}if(G.ball.swung)return;G.ball.swung=true;let b=G.ball;let timing=Math.abs(b.t-b.dur);let dist=Math.hypot(cursor.x-b.tx,cursor.y-b.ty);let bat=curBatter();let pull=cursor.y>315?1.18:1;
  if(timing>.20||dist>78){strike('空揮！')}else if(timing>.13||dist>52){foul()}else{let power=(bat[2]/100)*pull*(1-timing*2.2)*(1-dist/180)+Math.random()*.25;hitBall(power)}}
 function strike(s){G.strikes++;msg=s;beep(180,.15);showResult('STRIKE');if(G.strikes>=3){recordToday('三振');outPlay('三振出局！')}else{G.phase='wait';if(battingHuman()&&!pitchingHuman())later(1000,autoThrow);else later(900,()=>{if(G.phase==='wait')msg=turnPrompt()})}}
@@ -147,27 +147,27 @@ function drawTitle(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#79
  btn('mute',756,14,74,34,muted?'靜音':'音效','#123a6d','#fff',14)}
 function drawFieldBase(){
  // night sky + pixel stands (original arcade look)
- let sky=[['#0a1e5e','#1c4fa0'],['#2a1a4e','#6a3fa0'],['#0a4e5e','#1c8fa0']][stadium];let g=x.createLinearGradient(0,0,0,130);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);x.fillStyle=g;x.fillRect(0,0,W,130);
- x.fillStyle='#fff';for(let i=0;i<26;i++)x.fillRect((i*97)%W,6+(i*37)%34,3,3);
- x.fillStyle='#5b4a3a';x.fillRect(0,58,W,66);
+ let sky=[['#0a1e5e','#1c4fa0'],['#2a1a4e','#6a3fa0'],['#0a4e5e','#1c8fa0']][stadium];let g=x.createLinearGradient(0,0,0,86);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);x.fillStyle=g;x.fillRect(0,0,W,86);
+ x.fillStyle='#fff';for(let i=0;i<26;i++)x.fillRect((i*97)%W,4+(i*37)%22,3,3);
+ x.fillStyle='#5b4a3a';x.fillRect(0,34,W,44);
  const crowdCols=['#d8c8a8','#a88f6a','#7a6a55','#c4b090','#8f7a5e','#e8dcc0','#6a5a48'];
- for(let r=0;r<9;r++)for(let i=0;i<140;i++){let px=(i*6+((r*37+i*13)%5))%W,py=62+r*7+((i*29+r*11)%3);x.fillStyle=crowdCols[(i*7+r*3)%7];x.fillRect(px,py,4,4)}
- x.fillStyle='#123a6d';x.fillRect(0,122,W,16);x.fillStyle='#ffd84d';for(let i=0;i<28;i++)x.fillRect(8+i*30,128,14,4);
+ for(let r=0;r<6;r++)for(let i=0;i<140;i++){let px=(i*6+((r*37+i*13)%5))%W,py=38+r*6+((i*29+r*11)%3);x.fillStyle=crowdCols[(i*7+r*3)%7];x.fillRect(px,py,4,4)}
+ x.fillStyle='#123a6d';x.fillRect(0,78,W,12);x.fillStyle='#ffd84d';for(let i=0;i<28;i++)x.fillRect(8+i*30,82,14,4);
  // grass with mowing stripes
- g=x.createLinearGradient(0,138,0,H);g.addColorStop(0,['#2fae4e','#3aa832','#1e9e7a'][stadium]);g.addColorStop(1,['#177a34','#1e6e24','#0f6e54'][stadium]);x.fillStyle=g;x.fillRect(0,138,W,H-138);
- x.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<8;i+=2)x.fillRect(i*106,138,106,H-138);
+ g=x.createLinearGradient(0,90,0,H);g.addColorStop(0,['#2fae4e','#3aa832','#1e9e7a'][stadium]);g.addColorStop(1,['#177a34','#1e6e24','#0f6e54'][stadium]);x.fillStyle=g;x.fillRect(0,90,W,H-90);
+ x.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<8;i+=2)x.fillRect(i*106,90,106,H-90);
  // infield dirt + grass diamond
- x.fillStyle='#b5793c';x.beginPath();x.ellipse(422,252,300,72,0,0,7);x.fill();
- x.fillStyle='#1e9440';x.beginPath();x.ellipse(422,246,238,54,0,0,7);x.fill();
+ x.fillStyle='#b5793c';x.beginPath();x.ellipse(422,250,330,98,0,0,7);x.fill();
+ x.fillStyle='#1e9440';x.beginPath();x.ellipse(422,242,262,74,0,0,7);x.fill();
  // home dirt trapezoid
- x.fillStyle='#a06a34';x.beginPath();x.moveTo(238,H);x.lineTo(606,H);x.lineTo(540,318);x.lineTo(304,318);x.closePath();x.fill();
- x.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<40;i++)x.fillRect(260+(i*53)%330,326+(i*29)%56,5,3);
+ x.fillStyle='#a06a34';x.beginPath();x.moveTo(210,H);x.lineTo(634,H);x.lineTo(560,302);x.lineTo(284,302);x.closePath();x.fill();
+ x.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<40;i++)x.fillRect(244+(i*53)%356,310+(i*29)%70,5,3);
  // foul lines + batter boxes + plate
- x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=3;x.beginPath();x.moveTo(422,366);x.lineTo(96,150);x.moveTo(422,366);x.lineTo(748,150);x.stroke();
- x.lineWidth=2;x.strokeRect(356,330,44,44);x.strokeRect(444,330,44,44);
- x.fillStyle='#fff';x.beginPath();x.moveTo(408,362);x.lineTo(436,362);x.lineTo(436,370);x.lineTo(422,378);x.lineTo(408,370);x.closePath();x.fill();
+ x.strokeStyle='rgba(255,255,255,.92)';x.lineWidth=3;x.beginPath();x.moveTo(422,374);x.lineTo(70,104);x.moveTo(422,374);x.lineTo(774,104);x.stroke();
+ x.lineWidth=2;x.strokeRect(352,332,46,48);x.strokeRect(446,332,46,48);
+ x.fillStyle='#fff';x.beginPath();x.moveTo(408,368);x.lineTo(436,368);x.lineTo(436,376);x.lineTo(422,384);x.lineTo(408,376);x.closePath();x.fill();
  // mound
- x.fillStyle='#c98a4b';x.beginPath();x.ellipse(422,196,54,15,0,0,7);x.fill();x.fillStyle='#fff';x.fillRect(410,190,24,4)}
+ x.fillStyle='#c98a4b';x.beginPath();x.ellipse(422,178,46,12,0,0,7);x.fill();x.fillStyle='#fff';x.fillRect(411,172,22,4)}
 function player(px,py,color,scale=1,teamId,pose='field',anim){
  let im=teamId?sprite(teamId,pose):null;
  if(im){if(anim){x.save();x.translate(px+(anim.dx||0),py+32*scale+(anim.dy||0));x.rotate(anim.rot||0);x.scale(1,anim.sy||1);drawSprite(im,0,0,86*scale,teamId,pose);x.restore()}else drawSprite(im,px,py+32*scale,86*scale,teamId,pose);return}
@@ -182,7 +182,7 @@ function player(px,py,color,scale=1,teamId,pose='field',anim){
 function drawBatter(px,py,color,num,teamId,walk){
  let swinging0=G&&Date.now()-G.swingT<380;
  let im=teamId?sprite(teamId,swinging0?'swing':'bat'):null;
- if(im){if(walk&&walk<1){let bob=Math.abs(Math.sin(Date.now()/90))*7;x.save();x.translate(px,py-bob);x.rotate(Math.sin(Date.now()/90)*.045);drawSprite(im,0,0,168,teamId,swinging0?'swing':'bat');x.restore()}else drawSprite(im,px,py,168,teamId,swinging0?'swing':'bat');return}
+ if(im){if(walk&&walk<1){let bob=Math.abs(Math.sin(Date.now()/90))*7;x.save();x.translate(px,py-bob);x.rotate(Math.sin(Date.now()/90)*.045);drawSprite(im,0,0,182,teamId,swinging0?'swing':'bat');x.restore()}else drawSprite(im,px,py,182,teamId,swinging0?'swing':'bat');return}
  let swinging=G&&Date.now()-G.swingT<380,k=swinging?(Date.now()-G.swingT)/380:0;
  x.save();x.translate(px,py);
  x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(0,4,34,7,0,0,7);x.fill();
@@ -246,8 +246,8 @@ function drawGame(){drawFieldBase();let batTeam=TEAMS[battingTeam()],pitTeam=TEA
  let panim=null;
  if(G.phase==='windup'&&G.windup){let k=Math.min(1,G.windup.t/G.windup.dur);panim={dy:-Math.sin(Math.min(1,k*1.15)*Math.PI)*18,rot:-.14*Math.sin(k*Math.PI),sy:1+.05*Math.sin(k*Math.PI)}}
  else if(G.phase==='pitch'&&G.releaseT){let k=Math.min(1,(Date.now()-G.releaseT)/320);panim={dy:7*Math.sin(k*Math.PI),dx:-5*Math.sin(k*Math.PI),rot:.17*Math.sin(k*Math.PI)}}
- player(422,182,pitTeam.color,panim?1.18:.95,pitTeam.id,'pitch',panim);player(208,168,pitTeam.color,.58,pitTeam.id,'field');player(640,168,pitTeam.color,.58,pitTeam.id,'field');
- player(300,222,pitTeam.color,.66,pitTeam.id,'field');player(552,222,pitTeam.color,.66,pitTeam.id,'field');
+ player(422,158,pitTeam.color,panim?.84:.68,pitTeam.id,'pitch',panim);player(190,138,pitTeam.color,.52,pitTeam.id,'field');player(654,138,pitTeam.color,.52,pitTeam.id,'field');
+ player(286,208,pitTeam.color,.62,pitTeam.id,'field');player(558,208,pitTeam.color,.62,pitTeam.id,'field');
  // ball first, strike-zone grid drawn on top so pitch path never hides the nine-grid
  if(G.ball&&G.phase==='pitch'){let b=G.ball,k=Math.min(1,b.t/b.dur);x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.arc(b.x,b.y,3+k*6,0,7);x.fill();x.strokeStyle='rgba(217,35,35,.85)';x.lineWidth=2;x.stroke()}
  x.save();x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=3;
@@ -255,7 +255,7 @@ function drawGame(){drawFieldBase();let batTeam=TEAMS[battingTeam()],pitTeam=TEA
  x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=2;x.beginPath();x.moveTo(407,248);x.lineTo(407,348);x.moveTo(437,248);x.lineTo(437,348);x.moveTo(378,281);x.lineTo(466,281);x.moveTo(378,315);x.lineTo(466,315);x.stroke();x.restore();
  if(battingHuman()){x.strokeStyle='#ffd84d';x.lineWidth=4;x.beginPath();x.arc(cursor.x,cursor.y,20,0,7);x.stroke();x.beginPath();x.moveTo(cursor.x-28,cursor.y);x.lineTo(cursor.x+28,cursor.y);x.moveTo(cursor.x,cursor.y-28);x.lineTo(cursor.x,cursor.y+28);x.stroke()}
  if(G.phase==='field'){x.fillStyle='#fff';x.beginPath();x.arc(422+Math.sin(G.field.t*4)*180,300-G.field.t*120,7,0,7);x.fill()}
- let wk=walkK(),ease=1-Math.pow(1-wk,2);drawBatter(716+(548-716)*ease,376,batTeam.color,(G.order[G.top?0:1]%9)+1,batTeam.id,wk);
+ let wk=walkK(),ease=1-Math.pow(1-wk,2);drawBatter(716+(548-716)*ease,384,batTeam.color,(G.order[G.top?0:1]%9)+1,batTeam.id,wk);
  drawHUD(batTeam,pitTeam);
  // big judgment call
  if(G.result&&Date.now()-G.resultT<1300){x.textAlign='center';x.font='900 62px system-ui';x.lineWidth=11;x.strokeStyle='#7d0d0d';x.strokeText(G.result,422,232);x.fillStyle='#ffd84d';x.fillText(G.result,422,232)}
