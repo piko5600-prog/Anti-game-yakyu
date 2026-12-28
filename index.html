@@ -8,7 +8,10 @@ canvas{width:100vw;height:100vh;display:block;touch-action:none}
 </style></head><body><div id="wrap"><canvas id="cv" width="844" height="390"></canvas></div>
 <div id="rotate"><div><b>請將手機轉成橫向</b><p>懷舊職棒街機是橫向滿版遊戲。<br>若沒有跟著轉，請關閉「直向鎖定」。</p><button id="stay">仍要直向遊玩</button></div></div>
 <script>
-const SPRITES={},FACES={};let playersReady=false;
+const SPRITES={},FACES={},FLAGS={};let playersReady=false;
+(function(){let sc=document.createElement('script');sc.src='flags.js';sc.onload=()=>{if(window.FLAGS)for(let k in window.FLAGS){let im=new Image();im.src=window.FLAGS[k];FLAGS[k]=im}};document.head.appendChild(sc)})();
+function flagImg(id){let im=FLAGS[id];return im&&im.complete&&im.naturalWidth?im:null}
+function drawFlag(t,fx,fy,fw,fh){let im=flagImg(t.id);if(im){let sc=Math.min(fw/(im.naturalWidth*1.38),fh/im.naturalHeight),w=im.naturalWidth*sc*1.38,h=im.naturalHeight*sc;x.drawImage(im,fx+(fw-w)/2,fy+(fh-h)/2,w,h);return true}x.fillStyle=t.color;x.beginPath();x.moveTo(fx,fy);x.lineTo(fx+fw,fy+fh/2);x.lineTo(fx,fy+fh);x.closePath();x.fill();x.fillStyle='#fff';x.font='900 '+Math.max(11,fh*.34)+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(t.short,fx+fw*.38,fy+fh/2);return false}
 (function(){let sc=document.createElement('script');sc.src='faces.js';sc.onload=()=>{if(window.FACES)for(let k in window.FACES){let im=new Image();im.src=window.FACES[k];FACES[k]=im}};document.head.appendChild(sc)})();
 function faceImg(name){let im=FACES[name];return im&&im.complete&&im.naturalWidth?im:null}
 (function(){let sc=document.createElement('script');sc.src='players.js';sc.onload=()=>{if(window.PLAYERS){for(let k in window.PLAYERS){let im=new Image();im.src=window.PLAYERS[k];SPRITES[k]=im}playersReady=true}};document.head.appendChild(sc)})();
@@ -93,28 +96,34 @@ function btn(id,x0,y0,w,h,label,fill,fg='#fff',fs=17){buttons.push({id,x:x0,y:y0
 function draw(){buttons=[];x.clearRect(0,0,W,H);if(screen==='title')drawTitle();else if(screen==='over')drawOver();else drawGame()}
 function drawTitle(){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#79b7e8');g.addColorStop(.55,'#2e8b57');g.addColorStop(1,'#17603a');x.fillStyle=g;x.fillRect(0,0,W,H);
  x.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<70;i++)x.fillRect((i*53)%W,18+(i*29)%70,5,5);
- x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#123a6d';x.lineWidth=8;x.font='900 44px system-ui';x.strokeText('懷舊職棒街機',422,48);x.fillText('懷舊職棒街機',422,48);
- x.font='800 16px system-ui';x.fillStyle='#ffd84d';x.fillText('1991・12球團204人・第二期',422,72);
- btn('typequick',232,82,150,34,'快速對戰',gameType==='quick'?'#e63946':'rgba(18,58,109,.92)','#fff',16);
- btn('typetour',390,82,190,34,'12球團對抗賽',gameType==='tour'?'#e63946':'rgba(18,58,109,.92)','#fff',16);
- btn('modepvc',588,82,118,34,'玩家對電腦',mode==='pvc'?'#e63946':'rgba(18,58,109,.92)','#fff',14);
- btn('modepvp',712,82,118,34,'玩家對玩家',mode==='pvp'?'#e63946':'rgba(18,58,109,.92)','#fff',14);
- btn('pickside',14,82,128,34,gameType==='tour'?'選你的球隊':(pickSide==='sel'?(mode==='pvp'?'選1P球隊':'選你的球隊'):(mode==='pvp'?'選2P球隊':'選對手')),'rgba(0,0,0,.55)','#ffd84d',15);
+ x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#123a6d';x.lineWidth=8;x.font='900 38px system-ui';x.strokeText('懷舊職棒街機',422,40);x.fillText('懷舊職棒街機',422,40);
+ x.font='800 16px system-ui';x.fillStyle='#ffd84d';
+ btn('typequick',232,66,150,30,'快速對戰',gameType==='quick'?'#e63946':'rgba(18,58,109,.92)','#fff',16);
+ btn('typetour',390,66,190,30,'12球團對抗賽',gameType==='tour'?'#e63946':'rgba(18,58,109,.92)','#fff',16);
+ btn('modepvc',588,66,118,30,'玩家對電腦',mode==='pvc'?'#e63946':'rgba(18,58,109,.92)','#fff',14);
+ btn('modepvp',712,66,118,30,'玩家對玩家',mode==='pvp'?'#e63946':'rgba(18,58,109,.92)','#fff',14);
+ btn('pickside',14,66,128,30,gameType==='tour'?'選你的球隊':(pickSide==='sel'?(mode==='pvp'?'選1P球隊':'選你的球隊'):(mode==='pvp'?'選2P球隊':'選對手')),'rgba(0,0,0,.55)','#ffd84d',15);
  // 12 teams grid 6x2
- TEAMS.forEach((t,i)=>{let gx=42+(i%6)*128,gy=126+Math.floor(i/6)*46;
-  btn('team'+i,gx,gy,120,40,(selTeam===i?'▶':oppTeam===i?'◆':'')+t.name,t.color,'#fff',15)});
+ TEAMS.forEach((t,i)=>{let gx=42+(i%6)*128,gy=102+Math.floor(i/6)*60;
+  buttons.push({id:'team'+i,x:gx,y:gy,w:120,h:56});
+  x.fillStyle=selTeam===i?'rgba(255,216,77,.92)':oppTeam===i?'rgba(255,255,255,.88)':'rgba(5,25,48,.42)';rr(gx,gy,120,56,10);x.fill();
+  x.strokeStyle=selTeam===i?'#e63946':oppTeam===i?'#123a6d':'rgba(255,255,255,.55)';x.lineWidth=selTeam===i||oppTeam===i?4:2;x.stroke();
+  drawFlag(t,gx+4,gy+3,112,50);
+  if(selTeam===i||oppTeam===i){x.fillStyle=selTeam===i?'#e63946':'#123a6d';x.beginPath();x.arc(gx+14,gy+14,11,0,7);x.fill();x.fillStyle='#fff';x.font='900 13px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(selTeam===i?'▶':'◆',gx+14,gy+15)}});
  let saved=null;try{saved=JSON.parse(localStorage.getItem('yakyu_tour')||'null')}catch(e){}
  let tourInfo='';
  if(gameType==='tour'){let lad=tourLadder();let idx=(tour&&tour.sel===selTeam)?tour.idx:0;tourInfo=`對抗賽 ${idx}/11勝・下一戰 ${TEAMS[lad[Math.min(idx,10)]].name}（難度漸高）`}
- x.fillStyle='rgba(0,0,0,.5)';rr(142,222,560,74,14);x.fill();x.fillStyle='#fff';x.font='800 19px system-ui';
- x.fillText(gameType==='tour'?tourInfo:`${TEAMS[selTeam].short}  VS  ${TEAMS[oppTeam].short}`,422,246);
+ x.fillStyle='rgba(0,0,0,.5)';rr(142,224,560,58,14);x.fill();x.fillStyle='#fff';x.font='800 19px system-ui';
+ if(gameType==='tour'){let lad=tourLadder(),idx=(tour&&tour.sel===selTeam)?tour.idx:0;
+  x.textAlign='center';x.fillText(`對抗賽 ${idx}/11勝・下一戰`,360,248);drawFlag(TEAMS[lad[Math.min(idx,10)]],492,224,110,54)}
+ else{drawFlag(TEAMS[selTeam],228,224,150,54);x.textAlign='center';x.fillText('VS',422,254);drawFlag(TEAMS[oppTeam],466,224,150,54)}
  x.font='14px system-ui';
- x.fillText(`先發 ${TEAMS[selTeam].pitchers[0][0]} vs ${TEAMS[oppTeam].pitchers[0][0]}・板凳 ${TEAMS[selTeam].bench.map(b=>b[0]).join('、')}`,422,268);
- x.fillText(`戰績 ${stats.w}勝${stats.l}敗・全壘打${stats.hr}・日本一${stats.champ}次・★台灣選手`,422,288);
- [3,6,9].forEach((n,i)=>btn('inn'+n,142+i*74,306,66,36,n+'局',selInnings===n?'#e63946':'rgba(18,58,109,.92)','#fff',16));
- STADIUMS.forEach((n,i)=>btn('stad'+i,372+i*104,306,96,36,n,stadium===i?'#e63946':'rgba(18,58,109,.92)','#fff',13));
- btn('start',692,300,140,48,gameType==='tour'?'出發征戰':'開始比賽','#e63946','#fff',20);
- if(saved&&gameType==='tour')btn('tourcont',692,352,140,32,`繼續對抗賽 ${saved.idx}/11`,'#123a6d','#ffd84d',14);
+ x.fillText(`先發 ${TEAMS[selTeam].pitchers[0][0]} vs ${TEAMS[oppTeam].pitchers[0][0]}・板凳 ${TEAMS[selTeam].bench.map(b=>b[0]).join('、')}`,422,272);
+ x.fillText(`戰績 ${stats.w}勝${stats.l}敗・全壘打${stats.hr}・日本一${stats.champ}次・★台灣選手`,422,290);
+ [3,6,9].forEach((n,i)=>btn('inn'+n,142+i*74,300,66,36,n+'局',selInnings===n?'#e63946':'rgba(18,58,109,.92)','#fff',16));
+ STADIUMS.forEach((n,i)=>btn('stad'+i,372+i*104,300,96,36,n,stadium===i?'#e63946':'rgba(18,58,109,.92)','#fff',13));
+ btn('start',692,296,140,48,gameType==='tour'?'出發征戰':'開始比賽','#e63946','#fff',20);
+ if(saved&&gameType==='tour')btn('tourcont',692,348,140,32,`繼續對抗賽 ${saved.idx}/11`,'#123a6d','#ffd84d',14);
  btn('mute',756,14,74,34,muted?'靜音':'音效','#123a6d','#fff',14)}
 function drawFieldBase(){
  // night sky + pixel stands (original arcade look)
@@ -245,12 +254,12 @@ function drawHUD(batTeam,pitTeam){
  // ---- scoreboard top-left, photo style: inning label, logos, big score ----
  x.fillStyle='rgba(30,60,140,.72)';rr(12,14,252,62,8);x.fill();
  x.fillStyle='#fff';x.textAlign='left';x.font='900 15px system-ui';
- x.fillText(`${G.inning}回 ${G.top?'オモテ':'ウラ'}`,58,34);
- // team logo squares
- [[TEAMS[oppTeam],22],[TEAMS[selTeam],196]].forEach(([t,lx])=>{x.fillStyle='#fff';x.fillRect(lx,36,34,34);let lg=faceImg('logo_'+t.id);if(lg)x.drawImage(lg,lx,36,34,34);else{x.fillStyle=t.color;x.fillRect(lx+3,39,28,28);x.fillStyle='#fff';x.font='900 17px system-ui';x.textAlign='center';x.fillText(t.short[0],lx+17,60)}});
+ x.textAlign='center';x.fillText(`${G.inning}回 ${G.top?'オモテ':'ウラ'}`,138,32);
+ // team pennant flags
+ drawFlag(TEAMS[oppTeam],16,26,64,46);drawFlag(TEAMS[selTeam],196,26,64,46);
  x.fillStyle='#fff';x.font='900 40px system-ui';x.textAlign='center';
  x.fillText(`${G.score[0]} - ${G.score[1]}`,126,68);
- x.font='800 12px system-ui';x.textAlign='left';x.fillText(`安打${G.hits[0]}-${G.hits[1]}`,206,34);
+ x.font='800 12px system-ui';x.textAlign='left';x.fillStyle='rgba(10,20,40,.78)';x.fillRect(140,84,86,24);x.fillStyle='#fff';x.fillText(`安打 ${G.hits[0]}-${G.hits[1]}`,148,100);
  // ---- S/B/O box below scoreboard, photo style ----
  x.fillStyle='rgba(10,20,40,.78)';x.fillRect(40,84,96,68);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;x.strokeRect(40,84,96,68);
  [['S',G.strikes,2,'#ffd84d',104],['B',G.balls,3,'#39d353',126],['O',G.outs,2,'#ff4040',148]].forEach(([lb,n,tot,col,ly])=>{
@@ -294,7 +303,7 @@ function drawHUD(batTeam,pitTeam){
   x.fillStyle='#fff';x.font='900 20px system-ui';x.fillText(t,tx+48,ty+26)});
  // message pill bottom-left, small
  if(msg){x.fillStyle='rgba(0,0,0,.62)';rr(12,352,238,30,15);x.fill();x.fillStyle='#fff';x.font='800 13px system-ui';x.textAlign='center';x.fillText(msg,131,372)}}
-function drawOver(){drawFieldBase();x.fillStyle='rgba(5,25,48,.86)';rr(172,62,500,250,20);x.fill();x.textAlign='center';x.fillStyle='#ffd84d';x.font='900 42px system-ui';x.fillText('比賽結束',422,118);x.fillStyle='#fff';x.font='900 34px system-ui';x.fillText(`${TEAMS[oppTeam].short} ${G.score[0]} - ${G.score[1]} ${TEAMS[selTeam].short}`,422,172);x.font='800 24px system-ui';x.fillText(G.score[1]===G.score[0]?'平手':(mode==='pvp'?(G.score[1]>G.score[0]?'1P 獲勝！':'2P 獲勝！'):(G.score[1]>G.score[0]?'你贏了！':'對手獲勝')),422,218);if(gameType==='tour'&&tour){x.font='800 19px system-ui';x.fillStyle='#ffd84d';x.fillText(tour.champion?'🏆 日本一達成！12球團制霸':`對抗賽 ${tour.idx}/11勝`+(G.score[1]>G.score[0]?'・晉級下一戰':'・敗北可再挑戰'),422,240);
+function drawOver(){drawFieldBase();x.fillStyle='rgba(5,25,48,.86)';rr(172,62,500,250,20);x.fill();x.textAlign='center';x.fillStyle='#ffd84d';x.font='900 42px system-ui';x.fillText('比賽結束',422,118);x.fillStyle='#fff';x.font='900 34px system-ui';drawFlag(TEAMS[oppTeam],222,128,140,54);drawFlag(TEAMS[selTeam],482,128,140,54);x.fillText(`${G.score[0]} - ${G.score[1]}`,422,172);x.font='800 24px system-ui';x.fillText(G.score[1]===G.score[0]?'平手':(mode==='pvp'?(G.score[1]>G.score[0]?'1P 獲勝！':'2P 獲勝！'):(G.score[1]>G.score[0]?'你贏了！':'對手獲勝')),422,218);if(gameType==='tour'&&tour){x.font='800 19px system-ui';x.fillStyle='#ffd84d';x.fillText(tour.champion?'🏆 日本一達成！12球團制霸':`對抗賽 ${tour.idx}/11勝`+(G.score[1]>G.score[0]?'・晉級下一戰':'・敗北可再挑戰'),422,240);
  btn('again',222,252,190,46,tour.champion?'回選單':'下一戰','#e63946','#fff',20);btn('quit2',432,252,190,46,'回選單','#123a6d','#fff',20)}
  else btn('again',322,246,200,50,'再來一場','#e63946','#fff',22)}
 function pos(e){let r=cv.getBoundingClientRect();let cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return{x:(cx-r.left)/r.width*W,y:(cy-r.top)/r.height*H}}
