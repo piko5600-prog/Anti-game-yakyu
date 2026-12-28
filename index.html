@@ -57,7 +57,7 @@ function walkK(){if(!G||!G.walkStart)return 1;return Math.min(1,(Date.now()-G.wa
 function throwPitch(tx,ty){if(!G||G.phase==='windup'||G.phase==='pitch')return;let p=curPitcher();let speed=p[1]+Math.round((Math.random()-.5)*6);let type=G.pitchType;if(battingHuman()&&!pitchingHuman()){type=['速球','曲球','滑球','指叉'][Math.floor(Math.random()*4)];tx=380+Math.random()*84;ty=255+Math.random()*85;if(Math.random()<.22){tx+=Math.random()<.5?-55:55}}
  G.windup={t:0,dur:.72,tx,ty,type,speed};G.phase='windup';msg=curPitcher()[0]+' 抬腿出手…'}
 function releasePitch(){let w=G.windup;G.ball={x:422,y:158,tx:w.tx,ty:w.ty,t:0,dur:w.type==='速球'?.62:w.type==='指叉'?.78:.88,type:w.type,speed:w.speed,swung:false};G.phase='pitch';G.releaseT=Date.now();G.pitches[G.top?0:1]++;beep(300,.06);if(battingHuman())msg=w.type+' '+w.speed+'km！'+(mode==='pvp'?` ${batLabel()}揮棒！`:'')}
-function swing(){if(!G||G.phase!=='pitch'||!battingHuman()||G.ball.swung)return;G.ball.swung=true;G.swingT=Date.now();let b=G.ball;let timing=Math.abs(b.t-b.dur);let dist=Math.hypot(cursor.x-b.tx,cursor.y-b.ty);let bat=curBatter();let pull=cursor.y>315?1.18:1;
+function swing(){if(!G||!battingHuman())return;G.swingT=Date.now();beep(760,.05,'square',.06);if(G.phase!=='pitch'||!G.ball){msg='等投手出手再揮棒！';return}if(G.ball.swung)return;G.ball.swung=true;let b=G.ball;let timing=Math.abs(b.t-b.dur);let dist=Math.hypot(cursor.x-b.tx,cursor.y-b.ty);let bat=curBatter();let pull=cursor.y>315?1.18:1;
  if(timing>.20||dist>78){strike('空揮！')}else if(timing>.13||dist>52){foul()}else{let power=(bat[2]/100)*pull*(1-timing*2.2)*(1-dist/180)+Math.random()*.25;hitBall(power)}}
 function strike(s){G.strikes++;msg=s;beep(180,.15);showResult('STRIKE');if(G.strikes>=3){recordToday('三振');outPlay('三振出局！')}else{G.phase='wait';if(battingHuman()&&!pitchingHuman())setTimeout(()=>{if(G&&battingHuman()&&!pitchingHuman()&&G.phase==='wait')throwPitch()},1000);else setTimeout(()=>{if(G&&G.phase==='wait')msg=turnPrompt()},900)}}
 function foul(){msg='界外球';showResult('FOUL');if(G.strikes<2)G.strikes++;G.phase='wait';if(battingHuman()&&!pitchingHuman())setTimeout(()=>{if(G&&battingHuman()&&!pitchingHuman()&&G.phase==='wait')throwPitch()},1000);else setTimeout(()=>{if(G&&G.phase==='wait')msg=turnPrompt()},900)}
@@ -308,8 +308,8 @@ function drawOver(){drawFieldBase();x.fillStyle='rgba(5,25,48,.86)';rr(172,62,50
  else btn('again',322,246,200,50,'再來一場','#e63946','#fff',22)}
 function pos(e){let r=cv.getBoundingClientRect();let cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return{x:(cx-r.left)/r.width*W,y:(cy-r.top)/r.height*H}}
 cv.addEventListener('pointermove',e=>{let p=pos(e);cursor.x=p.x;cursor.y=p.y});
-cv.addEventListener('pointerdown',e=>{let p=pos(e);cursor.x=p.x;cursor.y=p.y;beep(440,.03,'square',.03);
- for(let b of buttons){if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){handle(b.id);return}}
+cv.addEventListener('pointerdown',e=>{let p=pos(e);beep(440,.03,'square',.03);
+ for(let b of buttons){if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){handle(b.id);return}}cursor.x=p.x;cursor.y=p.y;
  if(screen==='game'&&G&&pitchingHuman()&&G.phase==='wait'&&p.x>340&&p.x<505&&p.y>215&&p.y<375){if(walkK()<1){msg='打者進場中…'}else throwPitch(p.x,p.y)}});
 function handle(id){if(id==='mute'){muted=!muted;localStorage.setItem('yakyu_mute',muted?'1':'0');return}
  if(id==='modepvc'){mode='pvc';return}if(id==='modepvp'){mode='pvp';return}
