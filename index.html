@@ -8,12 +8,13 @@ canvas{width:min(100vw,216.41vh);height:min(100vh,46.21vw);display:block;touch-a
 </style></head><body><div id="wrap"><canvas id="cv" width="844" height="390"></canvas></div>
 <div id="rotate" class="show"><div><b>請將手機轉成橫向</b><p>開頭選單與比賽都是橫向滿版。<br>若沒有跟著轉，請關閉「直向鎖定」。</p><button id="stay">仍要直向遊玩</button></div></div>
 <script>
-const SPRITES={},FACES={},FLAGS={};let playersReady=false;
+const SPRITES={},ANIME={},FLAGS={};let playersReady=false;
 (function(){let sc=document.createElement('script');sc.src='flags.js';sc.onload=()=>{if(window.FLAGS)for(let k in window.FLAGS){let im=new Image();im.src=window.FLAGS[k];FLAGS[k]=im}};document.head.appendChild(sc)})();
 function flagImg(id){let im=FLAGS[id];return im&&im.complete&&im.naturalWidth?im:null}
 function drawFlag(t,fx,fy,fw,fh){let im=flagImg(t.id);if(im){let sc=Math.min(fw/(im.naturalWidth*1.38),fh/im.naturalHeight),w=im.naturalWidth*sc*1.38,h=im.naturalHeight*sc;x.drawImage(im,fx+(fw-w)/2,fy+(fh-h)/2,w,h);return true}x.fillStyle=t.color;x.beginPath();x.moveTo(fx,fy);x.lineTo(fx+fw,fy+fh/2);x.lineTo(fx,fy+fh);x.closePath();x.fill();x.fillStyle='#fff';x.font='900 '+Math.max(11,fh*.34)+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(t.short,fx+fw*.38,fy+fh/2);return false}
-(function(){let sc=document.createElement('script');sc.src='faces.js';sc.onload=()=>{if(window.FACES)for(let k in window.FACES){let im=new Image();im.src=window.FACES[k];FACES[k]=im}};document.head.appendChild(sc)})();
-function faceImg(name){let im=FACES[name];return im&&im.complete&&im.naturalWidth?im:null}
+(function(){let sc=document.createElement('script');sc.src='anime.js';sc.onload=()=>{if(window.ANIME)for(let k in window.ANIME){let im=new Image();im.src=window.ANIME[k];ANIME[k]=im}};document.head.appendChild(sc)})();
+function animeImg(teamId,role){let im=ANIME[teamId+'_'+role];return im&&im.complete&&im.naturalWidth?im:null}
+function drawCover(im,dx,dy,dw,dh){let ar=dw/dh,sw=im.naturalWidth,sh=sw/ar;if(sh>im.naturalHeight){sh=im.naturalHeight;sw=sh*ar}x.drawImage(im,(im.naturalWidth-sw)/2,0,sw,sh,dx,dy,dw,dh)}
 (function(){let sc=document.createElement('script');sc.src='players.js';sc.onload=()=>{if(window.PLAYERS){for(let k in window.PLAYERS){let im=new Image();im.src=window.PLAYERS[k];SPRITES[k]=im}playersReady=true}};document.head.appendChild(sc)})();
 function sprite(teamId,pose){let im=SPRITES[teamId+'_'+pose]||SPRITES['seibu_'+pose];return im&&im.complete&&im.naturalWidth?im:null}
 const _pixCache=new WeakMap();
@@ -213,10 +214,10 @@ function drawPitcherPortrait(pit,pitTeam){
  x.fillStyle='#e8eef4';x.fillRect(fx-4,fy-4,fw+8,fh+8);x.strokeStyle='#5a6a7a';x.lineWidth=2;x.strokeRect(fx-4,fy-4,fw+8,fh+8);
  for(let i=0;i<9;i++){x.fillStyle=i%2?'#2a7fd4':'#57b0ec';x.fillRect(fx,fy+i*13,fw,13)}
  let cx=fx+fw/2;
- let pim=faceImg(pit[0])||sprite(pitTeam.id,'pitch');let isFace=!!faceImg(pit[0]);
+ let pim=animeImg(pitTeam.id,'pitch')||sprite(pitTeam.id,'pitch');let isFace=!!animeImg(pitTeam.id,'pitch');
  if(pim){x.save();x.beginPath();x.rect(fx,fy,fw,fh);x.clip();
   // upper-body crop of realistic pitcher
-  if(isFace)drawPix(pim,0,0,pim.naturalWidth,pim.naturalHeight,fx,fy,fw,fh,70);else drawPix(pim,pim.naturalWidth*.24,0,pim.naturalWidth*.52,pim.naturalHeight*.34,fx+6,fy-2,fw-12,fh+4,70);
+  if(isFace)drawCover(pim,fx,fy,fw,fh);else drawPix(pim,pim.naturalWidth*.24,0,pim.naturalWidth*.52,pim.naturalHeight*.34,fx+6,fy-2,fw-12,fh+4,70);
   x.restore();
   x.fillStyle='rgba(5,25,48,.85)';x.fillRect(fx+fw-30,fy+6,24,26);x.fillStyle='#fff';x.font='900 19px system-ui';x.textAlign='center';x.fillText(String((G.pitcher[G.top?0:1]||0)+1),fx+fw-18,fy+25);
   let pj=JERSEYS[pitTeam.id];if(pj){x.fillStyle='#fff';x.fillRect(fx,fy+fh-48,fw,22);if(pj.pin){x.strokeStyle=pj.pin;x.lineWidth=2;for(let i=0;i<12;i++){x.beginPath();x.moveTo(fx+8+i*14,fy+fh-48);x.lineTo(fx+8+i*14,fy+fh-26);x.stroke()}}x.strokeStyle=pj.trim;x.lineWidth=3;x.strokeRect(fx+1,fy+fh-47,fw-2,20);x.fillStyle=pj.main;x.font='italic 900 17px Georgia,serif';x.textAlign='center';x.fillText(pj.word,cx,fy+fh-32)}
@@ -300,9 +301,9 @@ function drawHUD(batTeam,pitTeam){
  x.fillStyle='#fff';x.fillRect(bx-3,by-3,bw+6,bh+6);
  x.fillStyle='#d92323';x.fillRect(bx,by,bw,30);x.fillStyle='#fff';x.fillRect(bx,by+30,bw,26);x.fillStyle='#1c4fa0';x.fillRect(bx,by+56,bw,28);
  x.fillStyle='#ffd84d';x.font='900 16px system-ui';x.textAlign='left';x.fillText('★',bx+6,by+22);
- let bim=faceImg(bat[0])||sprite(batTeam.id,'bat');let bFace=!!faceImg(bat[0]);
+ let bim=animeImg(batTeam.id,'bat')||sprite(batTeam.id,'bat');let bFace=!!animeImg(batTeam.id,'bat');
  if(bim){x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();
-  if(bFace)drawPix(bim,0,0,bim.naturalWidth,bim.naturalHeight,bx,by,bw,bh,48);else drawPix(bim,bim.naturalWidth*.05,0,bim.naturalWidth*.62,bim.naturalHeight*.40,bx+22,by-2,86,92,48);x.restore()}
+  if(bFace)drawCover(bim,bx,by,bw,bh);else drawPix(bim,bim.naturalWidth*.05,0,bim.naturalWidth*.62,bim.naturalHeight*.40,bx+22,by-2,86,92,48);x.restore()}
  let bj=JERSEYS[batTeam.id];if(bj){x.fillStyle='#fff';x.fillRect(bx,by+bh-20,bw,20);if(bj.pin){x.strokeStyle=bj.pin;x.lineWidth=2;for(let i=0;i<9;i++){x.beginPath();x.moveTo(bx+6+i*14,by+bh-20);x.lineTo(bx+6+i*14,by+bh);x.stroke()}}x.strokeStyle=bj.trim;x.lineWidth=2;x.strokeRect(bx+1,by+bh-19,bw-2,18);x.fillStyle=bj.main;x.font='italic 900 14px Georgia,serif';x.textAlign='center';x.fillText(bj.word,bx+bw/2,by+bh-5)}
  else{x.fillStyle='#f2c09a';x.beginPath();x.arc(bx+61,by+42,20,0,7);x.fill();
   x.fillStyle=batTeam.color;x.beginPath();x.arc(bx+61,by+34,21,Math.PI,0);x.fill();x.fillRect(bx+38,by+32,46,7)}
