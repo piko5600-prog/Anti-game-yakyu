@@ -14,6 +14,8 @@ document.getElementById('stay').onclick=()=>document.getElementById('rotate').cl
 const FLAGS={};
 function loadJs(src,store){let s=document.createElement('script');s.src=src;s.onload=()=>{let d=window.FLAGS;if(d)for(let k in d){let im=new Image();im.src=d[k];store[k]=im}};document.head.appendChild(s)}
 loadJs('flags.js',FLAGS);
+const FRAMES={};(function(){let sc=document.createElement('script');sc.src='frames.js';sc.onload=()=>{let d=window.FRAMES;if(d)for(let k in d)FRAMES[k]=d[k].map(u=>{let im=new Image();im.src=u;return im})};document.head.appendChild(sc)})();
+function drawFrame(key,idx,cx,bottom,scale){let a=FRAMES[key],im=a&&a[idx];if(!im||!im.complete||!im.naturalWidth)return false;let w=im.naturalWidth*scale,h=im.naturalHeight*scale;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(cx,bottom+3,w*.34,6,0,0,7);x.fill();x.drawImage(im,cx-w/2,bottom-h,w,h);return true}
 function img(store,k){let i=store[k];return i&&i.complete&&i.naturalWidth?i:null}
 const TEAMS=[
 {id:'seibu',name:'西武獅',short:'西武',color:'#1e6fd9',dark:'#0d3f86',lineup:[['辻發彥',72,55,82],['平野謙',70,48,86],['秋山幸二',88,96,88],['清原和博',84,98,55],['迪斯多蘭',86,97,60],['石毛宏典',76,70,72],['田邊德雄',74,66,70],['伊東勤',72,58,62],['安部理',68,52,78]],bench:[['大久保博元',74,80,52],['垣內哲也',72,74,66],['鈴木健',73,72,64]],pitchers:[['郭泰源★',152,88,86],['工藤公康',146,92,88],['渡邊久信',144,84,90],['渡邊智男',143,85,88],['鹿取義隆',142,84,86]]},
@@ -367,11 +369,17 @@ function drawGame(){if(G.phase==='field'&&G.field){drawFielding();return}drawFie
  // fielders mid-ground
  [[300,210],[545,210],[368,178],[478,178]].forEach(f=>drawPixelPlayer(f[0],f[1],.42,pt,'field'));
  // pitcher small center
- let wind=G.phase==='windup',pAnim=wind?Math.min(0.55,G.t/0.55*0.55):G.phase==='pitch'?Math.min(1,0.55+G.ball.t*1.2):0;drawPixelPlayer(422,176,.62,pt,'pitch',1,pAnim);
- // batter foreground big ~half height, side by order parity
- let bx=578,walkOff=G.phase==='walk'?(1-G.walk)*120:0;
- if(G.fallT>0){x.save();x.translate(bx,338);x.rotate(1.25);drawPixelPlayer(0,-40,1.6,bt,'bat',-1);x.restore()}
- else drawPixelPlayer(bx+walkOff,238,1.6,bt,G.buntT>0?'bunt':G.swingT>0?'swing':G.phase==='walk'?'run':'bat',-1,G.swingT>0?G.swingT/0.35:0);
+ let pKey=handOf(p[0])==='左'?'pl':'pr',pIdx=0;
+ if(G.phase==='windup')pIdx=Math.min(3,Math.floor(G.t/0.55*4));
+ else if(G.phase==='pitch'&&G.ball)pIdx=G.ball.t<0.18?4:G.ball.t<0.55?5:6;
+ else if(G.phase==='result')pIdx=6;
+ if(!drawFrame(pKey,pIdx,422,238,0.95))drawPixelPlayer(422,176,.62,pt,'pitch',1,G.phase==='windup'?G.t:0);
+ // batter foreground: right batter right side facing left, left batter left side facing right (chart orientation)
+ let bHand=handOf(b[0]),bx=bHand==='右'?565:185,walkOff=G.phase==='walk'?(1-G.walk)*(bHand==='右'?120:-120):0;
+ if(G.fallT>0){x.save();x.translate(bx,338);x.rotate(bHand==='右'?1.25:-1.25);drawPixelPlayer(0,-40,1.6,bt,'bat',bHand==='右'?-1:1);x.restore()}
+ else if(G.buntT>0||G.phase==='walk')drawPixelPlayer(bx+walkOff,238,1.6,bt,G.buntT>0?'bunt':'run',bHand==='右'?-1:1,0);
+ else{let bIdx=G.swingT>0?(G.swingT>0.24?1:G.swingT>0.12?2:3):0,bobY=bIdx===0?Math.sin(blink*4)*2:0;
+  if(!drawFrame(bHand==='右'?'br':'bl',bIdx,bx,372+bobY,0.98))drawPixelPlayer(bx,238,1.6,bt,G.swingT>0?'swing':'bat',bHand==='右'?-1:1,G.swingT>0?G.swingT/0.35:0)}
  // catcher foreground cropped bottom center
  rect(398,366,48,24,pt.dark);rect(408,350,28,20,'#f2c49b');x.strokeStyle='#111';x.lineWidth=3;x.strokeRect(408,350,28,20);rect(404,342,36,10,pt.color);
  drawTodayChips(8,196);
