@@ -27,8 +27,10 @@ function tintFrame(key,idx,im,team){if(!team||team.id==='seibu')return im;let j=
    if(yy<c.height*0.32&&xx>c.width*0.2&&xx<c.width*0.82&&p[i]>195&&p[i+1]>195&&p[i+2]>195){
      let nearBlue=false;for(let dy=-3;dy<=3&&!nearBlue;dy+=3)for(let dx=-3;dx<=3;dx+=3){let nx=xx+dx,ny=yy+dy;if(nx>=0&&ny>=0&&nx<c.width&&ny<c.height&&isBlue((ny*c.width+nx)*4)){nearBlue=true;break}}
      if(nearBlue){p[i]=cap[0]*0.75;p[i+1]=cap[1]*0.75;p[i+2]=cap[2]*0.75;continue}}
-   if(isBlue(i)){let lum=(p[i]+p[i+1]+p[i+2])/3,t=lum<62?cap:(lum<105?trim:main),f=0.45+lum/130;
-     p[i]=Math.min(255,t[0]*f+lum*0.12);p[i+1]=Math.min(255,t[1]*f+lum*0.12);p[i+2]=Math.min(255,t[2]*f+lum*0.12)}}
+   if(isBlue(i)){let lum=(p[i]+p[i+1]+p[i+2])/3,t=yy<c.height*0.34?cap:(lum<62?cap:(lum<105?trim:main)),f=yy<c.height*0.34?0.55+lum/150:0.45+lum/130;
+     p[i]=Math.min(255,t[0]*f+lum*0.12);p[i+1]=Math.min(255,t[1]*f+lum*0.12);p[i+2]=Math.min(255,t[2]*f+lum*0.12)}
+   else if(p[i]>140&&p[i]>p[i+1]+80&&p[i]>p[i+2]+60){let lum=(p[i]+p[i+1]+p[i+2])/3,f=0.55+lum/160;
+     p[i]=Math.min(255,trim[0]*f+lum*0.1);p[i+1]=Math.min(255,trim[1]*f+lum*0.1);p[i+2]=Math.min(255,trim[2]*f+lum*0.1)}}
   g.putImageData(d,0,0)}catch(e){}
  frameTintCache[ck]=c;return c}
 function drawFrame(key,idx,cx,bottom,scale,team,flip){let a=FRAMES[key],im=a&&a[idx];if(!im||!im.complete||!im.naturalWidth)return false;let src=tintFrame(key,idx,im,team);let w=im.naturalWidth*scale,h=im.naturalHeight*scale;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(cx,bottom+3,w*.34,6,0,0,7);x.fill();
@@ -414,8 +416,8 @@ function drawGame(){if(G.phase==='field'&&G.field){drawFielding();return}drawFie
  let bHand=handOf(b[0]),bx=bHand==='右'?565:185,walkOff=G.phase==='walk'?(1-G.walk)*(bHand==='右'?120:-120):0;
  if(G.fallT>0){x.save();x.translate(bx,338);x.rotate(bHand==='右'?1.25:-1.25);drawPixelPlayer(0,-40,1.6,bt,'bat',bHand==='右'?-1:1);x.restore()}
  else if(G.buntT>0||G.phase==='walk')drawPixelPlayer(bx+walkOff,238,1.6,bt,G.buntT>0?'bunt':'run',bHand==='右'?-1:1,0);
- else{let bIdx=G.swingT>0?(G.swingT>0.24?1:G.swingT>0.12?2:3):0,bobY=bIdx===0?Math.sin(blink*4)*2:0;
-  if(!drawFrame(bHand==='右'?'br':'bl',bIdx,bx,372+bobY,0.98,bt))drawPixelPlayer(bx,238,1.6,bt,G.swingT>0?'swing':'bat',bHand==='右'?-1:1,G.swingT>0?G.swingT/0.35:0)}
+ else{let bIdx=G.swingT>0?(G.swingT>0.26?3:G.swingT>0.14?4:5):G.phase==='windup'?(G.t<0.28?1:2):G.phase==='pitch'?2:Math.floor(blink*0.8)%2,bobY=bIdx===0?Math.sin(blink*4)*2:0;
+  if(!drawFrame(bHand==='右'?'br':'bl',bIdx,bx,372+bobY,1.18,bt))drawPixelPlayer(bx,238,1.6,bt,G.swingT>0?'swing':'bat',bHand==='右'?-1:1,G.swingT>0?G.swingT/0.35:0)}
  // catcher foreground cropped bottom center
  rect(398,366,48,24,pt.dark);rect(408,350,28,20,'#f2c49b');x.strokeStyle='#111';x.lineWidth=3;x.strokeRect(408,350,28,20);rect(404,342,36,10,pt.color);
  drawTodayChips(8,196);
